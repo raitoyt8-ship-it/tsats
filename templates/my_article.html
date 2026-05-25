@@ -1,0 +1,348 @@
+﻿{% extends 'base.html' %}
+{% block title %}{{ article.title_mn[:50] }}{% endblock %}
+
+{% block head %}
+<style>
+.ma-wrap { margin: 32px 0; padding: 0 64px; }
+
+/* Толгой хэсэг */
+.ma-header {
+  background: white; border: 1px solid var(--border-soft);
+  border-radius: var(--rl); overflow: hidden;
+  box-shadow: var(--shadow); margin-bottom: 20px;
+}
+.ma-header-top {
+  padding: 24px 28px 20px;
+  border-bottom: 1px solid var(--border-soft);
+  background: linear-gradient(135deg, var(--bg) 0%, white 100%);
+}
+.ma-status-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.ma-title {
+  font-family: 'Noto Serif', 'Noto Sans', Georgia, serif;
+  font-size: 22px; font-weight: 700; color: var(--text);
+  line-height: 1.4; margin-bottom: 8px;
+}
+.ma-meta { font-size: 13px; color: var(--text-muted); display: flex; gap: 14px; flex-wrap: wrap; }
+
+/* Татгалзалт / Засварын тайлбар хайрцаг */
+.reject-box, .revision-box {
+  border-radius: 0 var(--r) var(--r) 0;
+  padding: 18px 22px; margin: 20px 28px;
+}
+.reject-box {
+  background: #FEF2F2; border-left: 4px solid #C62828;
+}
+.revision-box {
+  background: #FAF5FD; border-left: 4px solid #8E44AD;
+}
+.reject-box .rb-label, .revision-box .rb-label {
+  font-size: 11px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: .8px; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 6px;
+}
+.reject-box .rb-label { color: #C62828; }
+.revision-box .rb-label { color: #6C3483; }
+.reject-box .rb-text { font-size: 14px; color: #7A1A1A; line-height: 1.75; }
+.revision-box .rb-text { font-size: 14px; color: #4A1A6A; line-height: 1.75; }
+.reject-box .rb-date, .revision-box .rb-date { font-size: 11px; margin-top: 8px; }
+.reject-box .rb-date { color: #B07070; }
+.revision-box .rb-date { color: #9A70B0; }
+
+/* Нийтлэгдсэн */
+.published-box {
+  background: #F0FFF0; border-left: 4px solid #2D7D32;
+  border-radius: 0 var(--r) var(--r) 0;
+  padding: 14px 22px; margin: 16px 28px;
+  display: flex; align-items: center; gap: 12px;
+}
+.published-box .pb-text { font-size: 14px; color: #1D5C1D; font-weight: 600; }
+
+/* Abstract хайрцаг */
+.ma-abstract {
+  background: linear-gradient(135deg, var(--gold-pale), rgba(253,246,227,0.4));
+  border-left: 3px solid var(--gold); border-radius: 0 var(--r) var(--r) 0;
+  padding: 14px 18px; margin: 0 28px 20px;
+  font-size: 13px; color: var(--text-muted); line-height: 1.75;
+}
+.ma-abstract .ab-label {
+  font-size: 10px; font-weight: 700; color: #1A4A90;
+  text-transform: uppercase; letter-spacing: .7px; margin-bottom: 8px;
+}
+
+/* Засварлах форм */
+.ma-form {
+  background: white; border: 1px solid var(--border-soft);
+  border-radius: var(--rl); overflow: hidden;
+  box-shadow: var(--shadow-sm); margin-bottom: 24px;
+}
+.ma-form-head {
+  background: linear-gradient(135deg, var(--crimson-dark), var(--crimson));
+  padding: 16px 28px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.ma-form-head h3 {
+  font-family: 'Noto Serif', 'Noto Sans', Georgia, serif;
+  font-size: 16px; color: white; font-weight: 700;
+}
+.ma-form-head p { font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 2px; }
+.ma-form-body { padding: 24px 28px; }
+
+/* Мэдээллийн карт */
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.info-card {
+  background: var(--bg); border: 1px solid var(--border-soft);
+  border-radius: var(--r); padding: 12px 14px;
+}
+.ic-label { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .7px; margin-bottom: 4px; }
+.ic-val { font-size: 13px; font-weight: 600; color: var(--text); }
+
+/* PDF товч */
+.pdf-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--crimson-glow); border: 1.5px solid rgba(27,60,114,0.15);
+  color: var(--crimson); padding: 8px 16px; border-radius: var(--r);
+  font-size: 13px; font-weight: 600; transition: .2s; text-decoration: none;
+}
+.pdf-link:hover { background: rgba(27,60,114,0.12); }
+
+/* Select */
+.form-select {
+  width: 100%; border: 1.5px solid var(--border); border-radius: var(--r);
+  padding: 10px 14px; font-size: 14px; color: var(--text); background: white;
+  transition: .2s; outline: none;
+  font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif;
+  appearance: none; cursor: pointer;
+}
+.form-select:focus { border-color: var(--crimson); box-shadow: 0 0 0 3px rgba(27,60,114,0.08); }
+
+/* File upload */
+.file-lbl {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; border: 1.5px dashed var(--border);
+  border-radius: var(--r); background: var(--bg); cursor: pointer;
+  transition: .2s; font-size: 13px; color: var(--text-muted);
+}
+.file-lbl:hover { border-color: var(--crimson); background: var(--crimson-glow); color: var(--crimson); }
+.file-lbl span { font-size: 11px; color: var(--text-light); }
+
+/* Stat badges */
+.stat-row { display: flex; gap: 16px; padding: 16px 28px; border-top: 1px solid var(--border-soft); flex-wrap: wrap; }
+.stat-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); }
+.stat-item strong { color: var(--text); font-weight: 700; }
+
+@media(max-width:700px) {
+  .ma-wrap { padding: 0 16px; margin: 16px auto; }
+  .ma-header-top, .ma-form-body { padding: 18px; }
+  .reject-box, .published-box, .ma-abstract { margin-left: 18px; margin-right: 18px; }
+  .info-grid { grid-template-columns: 1fr; }
+}
+
+/* ══ DARK MODE ══ */
+body.dark .ma-header { background: #112035; border-color: #1D3450; }
+body.dark .ma-header-top { background: linear-gradient(135deg, #162B42 0%, #112035 100%); border-color: #1D3450; }
+body.dark .ma-title { color: #EDF5FF; }
+body.dark .ma-meta { color: #9DC0DB; }
+body.dark .stat-row { border-color: #1D3450; }
+body.dark .stat-item { color: #9DC0DB; }
+body.dark .stat-item strong { color: #EDF5FF; }
+body.dark .reject-box { background: rgba(139,26,26,0.18); border-left-color: #E05555; }
+body.dark .reject-box .rb-label { color: #E05555; }
+body.dark .reject-box .rb-text { color: #F09090; }
+body.dark .reject-box .rb-date { color: #B07070; }
+body.dark .revision-box { background: rgba(142,68,173,0.15); border-left-color: #B07FD5; }
+body.dark .revision-box .rb-label { color: #B07FD5; }
+body.dark .revision-box .rb-text { color: #C8A8E8; }
+body.dark .revision-box .rb-date { color: #9A70B0; }
+body.dark .published-box { background: rgba(45,125,50,0.12); border-left-color: #2D7D32; }
+body.dark .published-box .pb-text { color: #5DB85D; }
+body.dark .ma-abstract { background: rgba(78,144,212,0.08); border-left-color: #4E90D4; }
+body.dark .ma-abstract .ab-label { color: #82BAF0; }
+body.dark .ma-form { background: #112035; border-color: #1D3450; }
+body.dark .ma-form-body { background: #112035; }
+body.dark .form-select { background: #162B42; border-color: #1D3450; color: #D6E8F5; }
+body.dark .form-select:focus { border-color: #4E90D4; }
+body.dark .file-lbl { background: #162B42; border-color: #1D3450; color: #9DC0DB; }
+body.dark .file-lbl:hover { border-color: var(--crimson); background: rgba(27,60,114,0.2); color: #82BAF0; }
+body.dark .ma-note-box { background: rgba(78,144,212,0.1) !important; border-color: rgba(78,144,212,0.3) !important; color: #82BAF0 !important; }
+body.dark .ma-status-box { background: #112035 !important; border-color: #1D3450 !important; }
+body.dark .pdf-link { background: rgba(27,60,114,0.25); border-color: rgba(78,144,212,0.25); color: #82BAF0; }
+body.dark .pdf-link:hover { background: rgba(27,60,114,0.4); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ma-wrap">
+  <div style="margin-bottom:16px">
+    <a href="/profile" class="btn btn-outline btn-sm">← Профайл руу буцах</a>
+  </div>
+
+  <!-- ══ ТОЛГОЙ ══ -->
+  <div class="ma-header">
+    <div class="ma-header-top">
+      <div class="ma-status-row">
+        <span class="badge b-red">{{ article.category }}</span>
+        {% if article.status == 'published' %}
+          <span class="badge b-green"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><polyline points="20 6 9 17 4 12"/></svg> Нийтлэгдсэн</span>
+        {% elif article.status == 'pending' %}
+          <span class="badge b-gray"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Хүлээгдэж байна</span>
+        {% elif article.status == 'reviewed' %}
+          <span class="badge b-blue"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><polyline points="9 11 11 13 15 9"/></svg> Шинжлэгдсэн</span>
+        {% elif article.status == 'rejected' %}
+          <span class="badge" style="background:#FEE8E8;color:#C62828"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Татгалзагдсан</span>
+        {% elif article.status == 'revision' %}
+          <span class="badge" style="background:rgba(142,68,173,0.1);color:#6C3483;border:1px solid rgba(142,68,173,0.25)"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.57"/></svg> Засвар шаардлагатай</span>
+        {% endif %}
+        <span style="font-size:12px;color:var(--text-light)">{{ article.submitted_at[:10] }}</span>
+      </div>
+      <div class="ma-title">{{ article.title_mn }}</div>
+      {% if article.title_en %}
+      <div style="font-size:13px;color:var(--text-muted);font-style:italic;margin-bottom:10px">{{ article.title_en }}</div>
+      {% endif %}
+      <div class="ma-meta">
+        <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> {{ article.author_name }}</span>
+        {% if article.author_institution %}<span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> {{ article.author_institution }}</span>{% endif %}
+        {% if article.pages %}<span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> {{ article.pages }} хуудас</span>{% endif %}
+      </div>
+    </div>
+
+    {% if article.status == 'published' %}
+    <div class="stat-row">
+      <div class="stat-item"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> <strong>{{ article.views }}</strong> үзэлт</div>
+      <div class="stat-item"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> <strong>{{ article.downloads }}</strong> татагдсан</div>
+      {% if article.volume %}<div class="stat-item"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> ЦАЦ №{{ article.volume }}, {{ article.year }}</div>{% endif %}
+    </div>
+    {% endif %}
+
+    {% if article.status == 'published' %}
+    <div class="published-box">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2D7D32" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      <div>
+        <div class="pb-text">Таны өгүүлэл нийтлэгдсэн байна</div>
+        <a href="/article/{{ article.id }}" style="font-size:13px;color:var(--crimson);text-decoration:underline">Нийтийн хуудсыг харах →</a>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if reject_log %}
+    <div class="reject-box">
+      <div class="rb-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Татгалзалтын шалтгаан</div>
+      <div class="rb-text">{{ reject_log.comment or 'Шалтгаан оруулаагүй байна.' }}</div>
+      <div class="rb-date">{{ reject_log.created_at[:16] }}</div>
+    </div>
+    {% endif %}
+
+    {% if revision_log %}
+    <div class="revision-box">
+      <div class="rb-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.57"/></svg> Засварлах хүсэлтийн тайлбар</div>
+      <div class="rb-text">{{ revision_log.comment or 'Тайлбар оруулаагүй байна.' }}</div>
+      <div class="rb-date">{{ revision_log.created_at[:16] }}</div>
+    </div>
+    {% endif %}
+
+    {% if article.abstract %}
+    <div class="ma-abstract">
+      <div class="ab-label">Хураангуй</div>
+      {{ article.abstract }}
+      {% if article.keywords %}
+      <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">
+        {% for kw in article.keywords.split(',') %}
+        <span class="badge b-gray">{{ kw.strip() }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div style="padding:16px 28px;display:flex;gap:10px;flex-wrap:wrap">
+      {% if article.filename %}
+      <a href="/static/uploads/{{ article.filename }}" target="_blank" class="pdf-link"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> PDF харах</a>
+      {% endif %}
+      {% if article.status == 'published' %}
+      <a href="/download/{{ article.id }}" class="btn btn-red btn-sm"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> PDF татах</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ══ ЗАСВАРЛАХ ФОРМ (татгалзагдсан болон засвар шаардлагатай үед) ══ -->
+  {% if article.status in ['rejected', 'revision'] %}
+  <div class="ma-form">
+    <div class="ma-form-head" style="{{ 'background:linear-gradient(135deg,#5B2C6F,#8E44AD)' if article.status=='revision' else '' }}">
+      <div>
+        <h3><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Засварлаад дахин илгээх</h3>
+        <p>{% if article.status=='revision' %}Засварлах хүсэлтэд үндэслэн засвар хийгээд дахин илгээнэ үү{% else %}Шинжлэгчийн саналд үндэслэн засвар хийгээд дахин илгээнэ үү{% endif %}</p>
+      </div>
+    </div>
+    <div class="ma-form-body">
+      <form method="POST" action="/profile/article/{{ article.id }}/resubmit" enctype="multipart/form-data">
+
+        <div class="form-group">
+          <label>Монгол гарчиг *</label>
+          <input class="form-control" name="title_mn" value="{{ article.title_mn }}" placeholder="Монгол гарчиг" required>
+        </div>
+
+        <div class="form-group">
+          <label>Англи гарчиг</label>
+          <input class="form-control" name="title_en" value="{{ article.title_en or '' }}" placeholder="English title">
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div class="form-group">
+            <label>Судалгааны чиглэл *</label>
+            <select class="form-select" name="category" required>
+              {% set cats = ['Дайны түүх','Цэргийн техник','Аюулгүй байдал','Цэргийн боловсрол','Батлан хамгаалах','Бусад'] %}
+              {% for c in cats %}
+              <option value="{{ c }}" {{ 'selected' if article.category==c }}>{{ c }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Түлхүүр үгс</label>
+            <input class="form-control" name="keywords" value="{{ article.keywords or '' }}" placeholder="үг1, үг2, үг3">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Хураангуй *</label>
+          <textarea class="form-control" name="abstract" rows="5" placeholder="Хураангуй (150–300 үг)" required>{{ article.abstract }}</textarea>
+        </div>
+
+        <div class="form-group">
+          <label>PDF файл <span style="color:var(--text-light);font-weight:400">(Шинэ PDF оруулах бол сонгоно, үгүй бол хуучин хэвээр үлдэнэ)</span></label>
+          <label class="file-lbl" for="resubmitPdf">
+            <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg> PDF сонгох</span>
+            <span id="pdfName">Сонгоогүй — хуучин PDF хэвээр</span>
+          </label>
+          <input type="file" id="resubmitPdf" name="pdf_file" accept=".pdf" style="display:none"
+                 onchange="document.getElementById('pdfName').textContent=this.files[0]?this.files[0].name:'Сонгоогүй — хуучин PDF хэвээр'">
+        </div>
+
+        <div class="ma-note-box" style="background:var(--gold-pale);border:1px solid rgba(78,144,212,0.25);border-radius:var(--r);padding:12px 16px;margin-bottom:20px;font-size:13px;color:#1A4A90">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1A4A90" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Дахин илгээсний дараа өгүүлэл дахин <strong>хянагдах</strong> болно.
+        </div>
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button type="submit" class="btn {{ 'btn-purple' if article.status=='revision' else 'btn-red' }}" style="{{ 'background:linear-gradient(135deg,#5B2C6F,#8E44AD);border-color:transparent' if article.status=='revision' else '' }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><polyline points="20 6 9 17 4 12"/></svg> Засварлаад дахин илгээх</button>
+          <a href="/profile" class="btn btn-outline">← Буцах</a>
+        </div>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Бусад статусын мэдээлэл -->
+  {% if article.status == 'pending' %}
+  <div class="ma-status-box" style="background:white;border:1px solid var(--border-soft);border-radius:var(--rl);padding:24px 28px;text-align:center;box-shadow:var(--shadow-sm)">
+    <div style="margin-bottom:12px;color:var(--gold)"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+    <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:6px">Хянагдаж байна</div>
+    <div style="font-size:13px;color:var(--text-muted)">Таны өгүүлэл редакцид хянагдаж байна. Ажлын 3 хоногт хариу мэдэгдэх болно.</div>
+  </div>
+  {% elif article.status == 'reviewed' %}
+  <div class="ma-status-box" style="background:white;border:1px solid var(--border-soft);border-radius:var(--rl);padding:24px 28px;text-align:center;box-shadow:var(--shadow-sm)">
+    <div style="margin-bottom:12px;color:var(--crimson)"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><polyline points="9 11 11 13 15 9"/></svg></div>
+    <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:6px">Шинжлэгдсэн</div>
+    <div style="font-size:13px;color:var(--text-muted)">Таны өгүүлэл шинжлэгдэж, нийтлэх эсэхийг редакц шийдвэрлэж байна.</div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,456 @@
+{% extends 'base.html' %}
+{% block title %}{{ u.full_name }} — Хэрэглэгч{% endblock %}
+
+{% block head %}
+<style>
+.au-wrap { margin: 28px 0 56px; padding: 0 64px; display: grid; grid-template-columns: 300px 1fr; gap: 24px; align-items: start; }
+
+/* ── Left card ── */
+.au-card {
+  background: white; border: 1px solid var(--border-soft);
+  border-radius: var(--rl); overflow: hidden; box-shadow: var(--shadow);
+  position: sticky; top: 90px;
+}
+.au-card-top {
+  background: linear-gradient(160deg, var(--crimson-dark), var(--crimson));
+  padding: 28px 24px; text-align: center; position: relative;
+}
+.au-card-top::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M20 0L0 20l20 20 20-20z'/%3E%3C/g%3E%3C/svg%3E") repeat;
+}
+.au-ava {
+  width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 14px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  color: var(--crimson-dark);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; font-weight: 800;
+  border: 3px solid rgba(255,255,255,0.4);
+  box-shadow: 0 6px 24px rgba(0,0,0,0.3);
+  overflow: hidden; position: relative; z-index: 1;
+}
+.au-ava img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.au-name { font-family: 'Noto Serif', serif; font-size: 17px; font-weight: 700; color: white; margin-bottom: 4px; position: relative; }
+.au-email { font-size: 12px; color: rgba(255,255,255,0.65); position: relative; }
+.au-role-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin-top: 10px; padding: 4px 12px; border-radius: 20px;
+  font-size: 11px; font-weight: 700; position: relative;
+  background: rgba(255,255,255,0.15); color: var(--gold-light);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.au-body { padding: 20px 24px; }
+.au-stat-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border-soft); font-size: 13px; }
+.au-stat-row:last-child { border-bottom: none; }
+.au-stat-row .k { color: var(--text-muted); }
+.au-stat-row .v { font-weight: 600; color: var(--text); }
+
+/* ── Actions ── */
+.au-actions { padding: 16px 24px; border-top: 1px solid var(--border-soft); display: flex; flex-direction: column; gap: 8px; }
+.au-btn {
+  display: flex; align-items: center; gap: 7px; padding: 9px 14px;
+  border-radius: var(--r); font-size: 13px; font-weight: 600;
+  font-family: inherit; cursor: pointer; transition: .18s;
+  border: 1.5px solid var(--border-soft); background: none; color: var(--text-muted);
+  width: 100%; text-decoration: none; justify-content: center;
+}
+.au-btn:hover { background: var(--bg); color: var(--text); border-color: var(--border); }
+.au-btn.danger { color: #C62828; border-color: rgba(198,40,40,0.25); }
+.au-btn.danger:hover { background: #FFF5F5; border-color: rgba(198,40,40,0.4); }
+
+/* ── Right content ── */
+.au-content {}
+.au-section { background: white; border: 1px solid var(--border-soft); border-radius: var(--rl); overflow: hidden; box-shadow: var(--shadow-sm); margin-bottom: 20px; }
+.au-sec-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 20px; border-bottom: 1px solid var(--border-soft);
+  background: var(--bg);
+}
+.au-sec-title { font-size: 13px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; }
+.au-sec-body { padding: 20px; }
+
+/* ── Stats grid ── */
+.au-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.au-sc {
+  text-align: center; padding: 14px 10px; background: var(--bg);
+  border-radius: 10px; border: 1px solid var(--border-soft);
+}
+.au-sc-num { font-size: 22px; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+.au-sc-lbl { font-size: 10px; color: var(--text-muted); font-weight: 500; }
+.au-sc.published .au-sc-num { color: #1B6B2B; }
+.au-sc.pending   .au-sc-num { color: #1B3C72; }
+.au-sc.reviewed  .au-sc-num { color: #1565C0; }
+.au-sc.rejected  .au-sc-num { color: #C62828; }
+.au-sc.views     .au-sc-num { color: #5B2C6F; }
+.au-sc.dls       .au-sc-num { color: #0D5C73; }
+
+/* ── Role change form ── */
+.role-form { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.role-select {
+  flex: 1; min-width: 140px; padding: 8px 12px; border-radius: var(--r);
+  border: 1.5px solid var(--border); font-size: 13px; font-family: inherit;
+  background: var(--bg); color: var(--text); cursor: pointer;
+}
+.role-select:focus { outline: none; border-color: var(--crimson); }
+
+/* ── Notification form ── */
+.notif-form { display: flex; gap: 10px; align-items: flex-end; }
+.notif-form textarea {
+  flex: 1; padding: 10px 14px; border-radius: var(--r);
+  border: 1.5px solid var(--border); font-size: 13px; font-family: inherit;
+  background: var(--bg); color: var(--text); resize: vertical; min-height: 72px;
+}
+.notif-form textarea:focus { outline: none; border-color: var(--crimson); background: white; }
+
+/* ── Article mini-table ── */
+.au-art-row {
+  display: grid; grid-template-columns: 1fr 100px 90px 120px;
+  padding: 11px 20px; border-bottom: 1px solid var(--border-soft);
+  font-size: 13px; align-items: center; text-decoration: none; color: inherit; transition: .15s;
+}
+.au-art-row:hover { background: var(--crimson-glow); }
+.au-art-row:last-child { border-bottom: none; }
+.au-art-hdr {
+  display: grid; grid-template-columns: 1fr 100px 90px 120px;
+  padding: 8px 20px; background: var(--bg);
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em;
+}
+.au-art-title { font-weight: 600; color: var(--crimson); font-size: 12px; line-height: 1.4; }
+
+/* ── Activity feed ── */
+.act-feed { display: flex; flex-direction: column; }
+.act-feed-row { display: flex; align-items: center; gap: 12px; padding: 10px 20px; border-bottom: 1px solid var(--border-soft); font-size: 12px; }
+.act-feed-row:last-child { border-bottom: none; }
+.act-feed-ico {
+  width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.act-feed-ico.view { background: rgba(142,68,173,0.12); color: #6C3483; }
+.act-feed-ico.download { background: rgba(13,92,115,0.12); color: #0D5C73; }
+.act-feed-text { flex: 1; color: var(--text-muted); }
+.act-feed-text strong { color: var(--text); }
+.act-feed-time { color: var(--text-light); font-size: 11px; white-space: nowrap; }
+
+/* ── Breadcrumb ── */
+.au-bc { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.au-bc a { color: var(--crimson); }
+.au-bc svg { color: var(--text-light); }
+
+/* ── Dark mode ── */
+body.dark .au-card { background: #112035; border-color: #1D3450; }
+body.dark .au-body { background: #112035; }
+body.dark .au-stat-row { border-color: #1D3450; }
+body.dark .au-stat-row .k { color: #9DC0DB; }
+body.dark .au-stat-row .v { color: #EDF5FF; }
+body.dark .au-actions { border-color: #1D3450; }
+body.dark .au-btn { border-color: #1D3450; color: #9DC0DB; }
+body.dark .au-btn:hover { background: #162B42; color: #EDF5FF; border-color: #4E90D4; }
+body.dark .au-btn.danger { color: #E05555; border-color: rgba(224,85,85,0.25); }
+body.dark .au-btn.danger:hover { background: rgba(224,85,85,0.1); }
+body.dark .au-section { background: #112035; border-color: #1D3450; }
+body.dark .au-sec-head { background: #0D1A2B; border-color: #1D3450; }
+body.dark .au-sec-title { color: #EDF5FF; }
+body.dark .au-sc { background: #0D1A2B; border-color: #1D3450; }
+body.dark .au-sc-lbl { color: #6A9ABF; }
+body.dark .au-sc.published .au-sc-num { color: #5DB85D; }
+body.dark .au-sc.pending   .au-sc-num { color: #82BAF0; }
+body.dark .au-sc.reviewed  .au-sc-num { color: #5BA3E8; }
+body.dark .au-sc.rejected  .au-sc-num { color: #E05555; }
+body.dark .au-sc.views     .au-sc-num { color: #C8A8E8; }
+body.dark .au-sc.dls       .au-sc-num { color: #5BC8D8; }
+body.dark .au-art-hdr { background: #0D1A2B; border-color: #1D3450; }
+body.dark .au-art-row { border-color: #1D3450; }
+body.dark .au-art-row:hover { background: rgba(78,144,212,0.06); }
+body.dark .au-art-title { color: #82BAF0; }
+body.dark .act-feed-row { border-color: #1D3450; }
+body.dark .act-feed-ico.view { background: rgba(142,68,173,0.18); }
+body.dark .act-feed-ico.download { background: rgba(13,92,115,0.2); }
+body.dark .act-feed-text { color: #9DC0DB; }
+body.dark .act-feed-text strong { color: #EDF5FF; }
+body.dark .act-feed-time { color: #4A7A9F; }
+body.dark .role-select { background: #162B42; border-color: #1D3450; color: #EDF5FF; }
+body.dark .notif-form textarea { background: #162B42; border-color: #1D3450; color: #EDF5FF; }
+body.dark .notif-form textarea:focus { background: #1D3450; border-color: #4E90D4; }
+
+@media(max-width:900px) {
+  .au-wrap { grid-template-columns: 1fr; padding: 0 20px; overflow-x: hidden; }
+  .au-wrap > * { min-width: 0; }
+  .au-card { position: static; }
+  .au-stats-grid { grid-template-columns: repeat(3, 1fr); }
+  .au-art-hdr, .au-art-row { grid-template-columns: 1fr 90px 120px; }
+  .au-art-hdr span:nth-child(2), .au-art-row > span:nth-child(2) { display: none; }
+}
+@media(max-width:600px) {
+  .au-wrap { padding: 0 14px; overflow-x: hidden; max-width: 100%; }
+  .au-stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .au-art-hdr { display: none; }
+  .au-art-row { grid-template-columns: 1fr 110px; }
+  .au-art-row > span:nth-child(2),
+  .au-art-row > span:nth-child(3) { display: none; }
+  .notif-form { flex-direction: column; align-items: stretch; }
+  .notif-form textarea { min-height: 60px; }
+  .au-sec-body { padding: 14px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="au-wrap">
+
+  <!-- ── Зүүн: профайл карт ── -->
+  <div>
+    <div class="au-bc">
+      <a href="/admin">Удирдлагын самбар</a>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      <a href="/admin#users">Хэрэглэгчид</a>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      <span>{{ u.full_name }}</span>
+    </div>
+
+    <div class="au-card">
+      <div class="au-card-top">
+        <div class="au-ava">
+          {% if u.profile_pic %}
+          <img src="/static/uploads/{{ u.profile_pic }}" alt="">
+          {% else %}{{ u.full_name[:2].upper() }}{% endif %}
+        </div>
+        <div class="au-name">{{ u.full_name }}</div>
+        <div class="au-email">{{ u.email }}</div>
+        <div class="au-role-badge">
+          {% if u.role == 'admin' %}
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Админ
+          {% elif u.role == 'author' %}
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Зохиогч{% if not u.is_verified %} <span style="background:rgba(255,165,0,0.25);color:#FFA500;padding:1px 6px;border-radius:8px;font-size:10px">Хүлээгдэж байна</span>{% endif %}
+          {% else %}
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Уншигч
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="au-body">
+        {% if u.institution %}
+        <div class="au-stat-row">
+          <span class="k">Байгууллага</span>
+          <span class="v">{{ u.institution }}</span>
+        </div>
+        {% endif %}
+        <div class="au-stat-row">
+          <span class="k">Бүртгүүлсэн</span>
+          <span class="v">{{ u.created_at[:10] }}</span>
+        </div>
+        <div class="au-stat-row">
+          <span class="k">Уншсан</span>
+          <span class="v">{{ read_count }} өгүүлэл</span>
+        </div>
+        <div class="au-stat-row">
+          <span class="k">Татсан</span>
+          <span class="v">{{ dl_count }} өгүүлэл</span>
+        </div>
+        <div class="au-stat-row">
+          <span class="k">Мэдэгдэл</span>
+          <span class="v">{{ notif_count }} мэдэгдэл</span>
+        </div>
+        {% if u.role == 'author' %}
+        <div class="au-stat-row">
+          <span class="k">Нийт бүтээл</span>
+          <span class="v">{{ art_stats.total }}</span>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="au-actions">
+        {% if u.id != user.id %}
+        <a href="/admin/user/{{ u.id }}/delete"
+           onclick="return confirm('{{ u.full_name }}-г бүр мөсөн устгах уу?\nТүүний бүх бүтээл хадгалагдана.')"
+           class="au-btn danger">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          Данс устгах
+        </a>
+        {% else %}
+        <span style="text-align:center;font-size:12px;color:var(--text-light);padding:4px 0">Та өөрийн данс</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Баруун: агуулга ── -->
+  <div class="au-content">
+
+    <!-- Эрх өөрчлөх -->
+    {% if u.id != user.id %}
+    <div class="au-section" style="margin-bottom:20px">
+      <div class="au-sec-head">
+        <div class="au-sec-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Эрх удирдлага
+        </div>
+        <span class="badge {{ 'b-gold' if u.role=='admin' else 'b-blue' if u.role=='author' else 'b-gray' }}" style="font-size:11px">
+          Одоогийн: {{ {'admin':'Админ','author':'Зохиогч','reader':'Уншигч'}.get(u.role, u.role) }}
+        </span>
+      </div>
+      <div class="au-sec-body">
+        <form method="POST" action="/admin/user/{{ u.id }}/change-role" class="role-form">
+          <select name="role" class="role-select">
+            <option value="reader" {% if u.role=='reader' %}selected{% endif %}>Уншигч</option>
+            <option value="author" {% if u.role=='author' %}selected{% endif %}>Зохиогч</option>
+            <option value="admin"  {% if u.role=='admin'  %}selected{% endif %}>Админ</option>
+          </select>
+          <button type="submit" class="btn btn-red btn-sm" style="white-space:nowrap">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Эрх солих
+          </button>
+        </form>
+        <p style="font-size:11px;color:var(--text-muted);margin-top:10px">
+          Зохиогч болгох нь хэрэглэгчийн бүтээл илгээх эрхийг идэвхжүүлнэ. Админ нь удирдлагын самбарт хандах эрхтэй болно.
+        </p>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Мэдэгдэл илгээх -->
+    <div class="au-section" style="margin-bottom:20px">
+      <div class="au-sec-head">
+        <div class="au-sec-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          Мэдэгдэл илгээх
+        </div>
+      </div>
+      <div class="au-sec-body">
+        <form method="POST" action="/admin/user/{{ u.id }}/send-notification" class="notif-form">
+          <textarea name="message" placeholder="Хэрэглэгчид мессеж бичнэ үү…" required></textarea>
+          <button type="submit" class="btn btn-red btn-sm" style="white-space:nowrap;align-self:flex-end">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Илгээх
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Бүтээлийн статистик (зохиогч байвал) -->
+    {% if u.role in ['author', 'admin'] and art_stats.total > 0 %}
+    <div class="au-section" style="margin-bottom:20px">
+      <div class="au-sec-head">
+        <div class="au-sec-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          Бүтээлийн статистик
+        </div>
+      </div>
+      <div class="au-sec-body">
+        <div class="au-stats-grid">
+          <div class="au-sc published">
+            <div class="au-sc-num">{{ art_stats.published }}</div>
+            <div class="au-sc-lbl">Нийтлэгдсэн</div>
+          </div>
+          <div class="au-sc pending">
+            <div class="au-sc-num">{{ art_stats.pending }}</div>
+            <div class="au-sc-lbl">Хүлээгдэж байна</div>
+          </div>
+          <div class="au-sc reviewed">
+            <div class="au-sc-num">{{ art_stats.reviewed }}</div>
+            <div class="au-sc-lbl">Шинжлэгдсэн</div>
+          </div>
+          <div class="au-sc rejected">
+            <div class="au-sc-num">{{ art_stats.rejected + art_stats.revision }}</div>
+            <div class="au-sc-lbl">Татгалзсан/Засвар</div>
+          </div>
+          <div class="au-sc views">
+            <div class="au-sc-num">{{ art_stats.views }}</div>
+            <div class="au-sc-lbl">Нийт үзэлт</div>
+          </div>
+          <div class="au-sc dls">
+            <div class="au-sc-num">{{ art_stats.downloads }}</div>
+            <div class="au-sc-lbl">Нийт таталт</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Бүтээлийн жагсаалт -->
+    {% if articles %}
+    <div class="au-section" style="margin-bottom:20px">
+      <div class="au-sec-head">
+        <div class="au-sec-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Бүтээлүүд
+        </div>
+        <span style="font-size:11px;color:var(--text-muted)">{{ articles|length }} бүтээл</span>
+      </div>
+      <div class="au-art-hdr">
+        <span>Гарчиг</span>
+        <span>Чиглэл</span>
+        <span>Огноо</span>
+        <span>Байдал</span>
+      </div>
+      {% for a in articles %}
+      <a href="/admin/article/{{ a.id }}/review" class="au-art-row">
+        <div>
+          <div class="au-art-title">{{ a.title_mn }}</div>
+          {% if a.status == 'published' %}
+          <div style="font-size:10px;color:var(--text-light);margin-top:2px;display:flex;gap:8px">
+            <span>👁 {{ a.views }}</span><span>⬇ {{ a.downloads }}</span>
+          </div>
+          {% endif %}
+        </div>
+        <span><span class="badge b-blue" style="font-size:10px">{{ a.category }}</span></span>
+        <span style="font-size:12px;color:var(--text-muted)">{{ a.submitted_at[:10] }}</span>
+        <span>
+          <span class="status-{{ a.status }}" style="font-size:11px;display:inline-flex;align-items:center;gap:3px">
+            {% if a.status=='published' %}<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Нийтлэгдсэн
+            {% elif a.status=='pending' %}<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Хүлээгдэж байна
+            {% elif a.status=='reviewed' %}<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>Шинжлэгдсэн
+            {% elif a.status=='revision' %}<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Засвар
+            {% elif a.status=='rejected' %}<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>Татгалзсан
+            {% endif %}
+          </span>
+        </span>
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Сүүлийн идэвх -->
+    {% if recent_activity %}
+    <div class="au-section">
+      <div class="au-sec-head">
+        <div class="au-sec-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Сүүлийн идэвх
+        </div>
+      </div>
+      <div class="act-feed">
+        {% for act in recent_activity %}
+        <div class="act-feed-row">
+          <div class="act-feed-ico {{ act.type }}">
+            {% if act.type == 'view' %}
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            {% else %}
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            {% endif %}
+          </div>
+          <div class="act-feed-text">
+            {{ 'Үзсэн' if act.type == 'view' else 'Татсан' }}:
+            <strong>{{ act.title_mn[:60] }}{% if act.title_mn|length > 60 %}…{% endif %}</strong>
+          </div>
+          <div class="act-feed-time">{{ act.at[:16] }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% else %}
+    <div class="au-section">
+      <div class="au-sec-body" style="text-align:center;padding:32px;color:var(--text-muted)">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto 10px;color:var(--text-light)"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <p style="font-size:13px">Идэвхийн түүх байхгүй байна.</p>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

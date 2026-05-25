@@ -1,0 +1,503 @@
+﻿{% extends 'base.html' %}
+{% block title %}Бүтээл илгээх{% endblock %}
+
+{% block head %}
+<style>
+.sub-wrap {
+  margin: 32px 0; padding: 0 64px;
+  display: grid;
+  grid-template-columns: 290px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.sub-header {
+  background: linear-gradient(160deg, var(--crimson-dark) 0%, var(--crimson) 60%, #1E3D7A 100%);
+  padding: 48px 64px 40px;
+  position: relative; overflow: hidden;
+}
+.sub-header::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+}
+.sub-header-inner {
+  position: relative; z-index: 1;
+  max-width: 860px; margin: 0 auto; text-align: center;
+}
+.sub-label {
+  display: inline-block;
+  background: rgba(78,144,212,0.2);
+  border: 1px solid rgba(78,144,212,0.35);
+  color: var(--gold-light);
+  font-size: 11px; font-weight: 700;
+  padding: 4px 16px; border-radius: 20px;
+  letter-spacing: 1.2px; text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.sub-header h1 {
+  font-family: 'Noto Serif', 'Noto Sans', Georgia, serif;
+  font-size: 32px; font-weight: 800; color: white;
+  margin-bottom: 12px; line-height: 1.25;
+}
+.sub-header p {
+  font-size: 15px; color: rgba(255,255,255,0.78);
+  max-width: 600px; margin: 0 auto; line-height: 1.7;
+}
+
+/* ══ ШААРДЛАГЫН SIDEBAR ══ */
+.req-panel {
+  background: white;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--rl);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 100px;
+}
+.req-panel-head {
+  background: linear-gradient(135deg, #E8F2FC, rgba(232,242,252,0.5));
+  border-bottom: 2px solid var(--gold);
+  padding: 14px 18px;
+  display: flex; align-items: center; gap: 8px;
+}
+.req-panel-head h3 {
+  font-size: 12px; font-weight: 700; color: #1A4A90;
+  text-transform: uppercase; letter-spacing: .8px;
+}
+.req-panel-body { padding: 8px 0; }
+.req-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border-soft);
+  transition: .15s;
+}
+.req-item:last-child { border-bottom: none; }
+.req-item:hover { background: var(--bg); }
+.req-ico {
+  width: 30px; height: 30px; flex-shrink: 0;
+  background: rgba(78,144,212,0.15);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.req-text strong { display: block; font-size: 11px; font-weight: 700; color: #1A4A90; margin-bottom: 2px; }
+.req-text span { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+
+/* ══ МАЯГТЫН ХЭСЭГ ══ */
+.form-area { min-width: 0; }
+
+.form-card {
+  background: white; border: 1px solid var(--border-soft);
+  border-radius: var(--rl); overflow: hidden;
+  margin-bottom: 20px; box-shadow: var(--shadow-sm);
+}
+.form-card-head {
+  background: linear-gradient(to right, rgba(232,242,252,0.7), white);
+  border-bottom: 2px solid var(--gold);
+  padding: 14px 22px;
+  display: flex; align-items: center; gap: 8px;
+}
+.form-card-head-title { font-size: 14px; font-weight: 700; color: var(--text); }
+.form-card-body { padding: 22px 22px 20px; }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.file-zone {
+  border: 2px dashed var(--border);
+  border-radius: var(--rl); padding: 36px 20px;
+  text-align: center; cursor: pointer;
+  transition: .25s; background: var(--bg);
+}
+.file-zone:hover { border-color: var(--crimson); background: var(--crimson-glow); }
+.file-zone.has-file { border-color: #2D7D32; background: rgba(45,125,50,0.05); border-style: solid; }
+.file-zone .fz-icon { margin-bottom: 12px; display: flex; justify-content: center; }
+.file-zone h4 { font-size: 15px; font-weight: 700; color: var(--crimson); margin-bottom: 6px; }
+.file-zone p { font-size: 13px; color: var(--text-muted); }
+
+.err-list {
+  background: #FEE8E8; border: 1px solid #F5C0C0;
+  border-left: 4px solid var(--crimson);
+  border-radius: 0 var(--r) var(--r) 0;
+  padding: 14px 18px; margin-bottom: 20px;
+  font-size: 13px; color: var(--crimson);
+}
+.err-list strong { display: block; margin-bottom: 6px; }
+.err-list ul { padding-left: 18px; margin: 0; }
+.err-list ul li { margin-bottom: 3px; }
+
+.submit-footer { display: flex; gap: 12px; margin-top: 4px; }
+.submit-footer .btn:first-child { flex: 1; justify-content: center; }
+
+.auto-cover-note {
+  display: flex; align-items: center; gap: 8px;
+  background: linear-gradient(135deg, #EBF4FF, #F0F8FF);
+  border: 1px solid rgba(78,144,212,0.3);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--r); padding: 10px 14px;
+  font-size: 12px; color: #1A4A90;
+  margin-bottom: 16px; line-height: 1.5;
+}
+.auto-cover-note span:first-child { font-size: 16px; flex-shrink: 0; }
+
+.auto-badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  background: rgba(27,60,114,0.1); color: #1B3C72;
+  border: 1px solid rgba(27,60,114,0.2);
+  font-size: 10px; font-weight: 600; letter-spacing: .3px;
+  padding: 1px 7px; border-radius: 10px;
+  margin-left: 7px; vertical-align: middle;
+}
+.af-hint {
+  display: block; font-size: 11px; color: var(--gold);
+  margin-top: 4px;
+}
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+@media(max-width:700px) { .three-col { grid-template-columns: 1fr; } }
+
+.cover-preview {
+  width: 100px; height: 142px; flex-shrink: 0;
+  border-radius: 6px; overflow: hidden;
+  background: linear-gradient(160deg, var(--crimson-dark), var(--crimson));
+  box-shadow: 4px 4px 14px rgba(0,0,0,0.18), -2px 0 0 rgba(0,0,0,0.08);
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.cover-preview::after {
+  content: ''; position: absolute; top: 0; left: 0; bottom: 0;
+  width: 6px; background: rgba(0,0,0,0.18);
+}
+.cover-placeholder { text-align: center; }
+.cover-preview img { width: 100%; height: 100%; object-fit: cover; }
+.file-zone-sm { padding: 20px 14px; }
+
+@media(max-width:900px) {
+  .sub-wrap { grid-template-columns: 1fr; padding: 0 20px; }
+  .req-panel { position: static; }
+}
+@media(max-width:700px) {
+  .two-col { grid-template-columns: 1fr; }
+  .sub-header { padding: 32px 20px 28px; }
+  .sub-header h1 { font-size: 24px; }
+}
+
+/* ══ DARK MODE ══ */
+body.dark .req-panel { background: #112035; border-color: #1D3450; }
+body.dark .req-panel-head { background: #162B42; }
+body.dark .req-item:hover { background: #162B42; }
+body.dark .req-ico { background: rgba(78,144,212,0.15); }
+body.dark .req-text strong { color: #82BAF0; }
+body.dark .form-card { background: #112035; border-color: #1D3450; }
+body.dark .form-card-head { background: linear-gradient(to right, #162B42, #112035); }
+body.dark .err-list { background: rgba(139,26,26,0.2); border-color: rgba(180,70,70,0.4); color: #F09090; }
+body.dark .auto-cover-note { background: rgba(78,144,212,0.1); border-color: rgba(78,144,212,0.25); color: #82BAF0; }
+body.dark .file-zone { background: #162B42; border-color: #1D3450; }
+body.dark .file-zone:hover { background: rgba(139,26,26,0.15); border-color: var(--crimson); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="sub-header">
+  <div class="sub-header-inner">
+    <div class="sub-label">✦ Зохиогчдод</div>
+    <h1>Бүтээл илгээх</h1>
+    <p>ЦАЦ эрдэм шинжилгээний сэтгүүлд өгүүлэл илгээх</p>
+  </div>
+</div>
+<div class="sub-wrap">
+
+  <!-- ── ЗҮҮН: Шаардлагын sidebar ── -->
+  <div>
+    <div class="req-panel">
+      <div class="req-panel-head">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1A4A90" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+        <h3>Шаардлагуудыг анхаарна уу</h3>
+      </div>
+      <div class="req-panel-body">
+        <div class="req-item">
+          <div class="req-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="3" y2="18"/></svg></div>
+          <div class="req-text">
+            <strong>Форматлалт</strong>
+            <span>Times New Roman 12pt, А4, мөр хоорондын зай 1, хуудас 8–10</span>
+          </div>
+        </div>
+        <div class="req-item">
+          <div class="req-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+          <div class="req-text">
+            <strong>Файлын формат</strong>
+            <span>Зөвхөн PDF, хамгийн ихдээ 20MB</span>
+          </div>
+        </div>
+        <div class="req-item">
+          <div class="req-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+          <div class="req-text">
+            <strong>Ишлэлийн загвар</strong>
+            <span>IEEE стандарт ишлэлийн загвараар</span>
+          </div>
+        </div>
+        <div class="req-item">
+          <div class="req-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+          <div class="req-text">
+            <strong>Давхцал</strong>
+            <span>Нийт 20%-иас, нэг эх сурвалжаас 3%-иас хэтрэхгүй</span>
+          </div>
+        </div>
+        <div class="req-item">
+          <div class="req-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+          <div class="req-text">
+            <strong>Зохиогчийн эрх</strong>
+            <span>Зохиогчийнх хэвээр, CC BY 4.0 лиценз сэтгүүлд</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── БАРУУН: Маягт ── -->
+  <div class="form-area">
+    {% if errors %}
+    <div class="err-list">
+      <strong>⚠ Дараах алдаанууд гарлаа:</strong>
+      <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+
+    <form method="POST" action="/submit" enctype="multipart/form-data">
+
+      <!-- Өгүүллийн мэдээлэл -->
+      <div class="form-card">
+        <div class="form-card-head">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--crimson)"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          <span class="form-card-head-title">Өгүүллийн мэдээлэл</span>
+        </div>
+        <div class="form-card-body">
+          <div class="form-group">
+            <label>Монгол гарчиг *</label>
+            <input class="form-control" type="text" name="title_mn"
+                   value="{{ (form.title_mn if form) or '' }}"
+                   placeholder="Монгол хэлээр гарчиг бичнэ үү..." required>
+          </div>
+          <div class="form-group">
+            <label>Англи гарчиг</label>
+            <input class="form-control" type="text" name="title_en"
+                   value="{{ (form.title_en if form) or '' }}"
+                   placeholder="English title...">
+          </div>
+          <div class="form-group">
+            <label>Хураангуй *</label>
+            <textarea class="form-control" name="abstract" rows="5"
+                      placeholder="Судалгааны зорилго, аргазүй, үр дүн, дүгнэлтийг товч бичнэ үү...">{{ (form.abstract if form) or '' }}</textarea>
+          </div>
+          <div class="two-col">
+            <div class="form-group">
+              <label>Түлхүүр үгс (3–5, таслалаар)</label>
+              <input class="form-control" type="text" name="keywords"
+                     value="{{ (form.keywords if form) or '' }}"
+                     placeholder="аюулгүй байдал, батлан хамгаалах...">
+            </div>
+            <div class="form-group">
+              <label>Судалгааны чиглэл *</label>
+              <select class="form-control" name="category" required>
+                <option value="">— Сонгоно уу —</option>
+                {% for c in ['Аюулгүй байдал','Цэргийн боловсрол','Батлан хамгаалах','Цэргийн техник','Дайны түүх'] %}
+                <option value="{{ c }}" {{ 'selected' if (form and form.category==c) }}>{{ c }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Зохиогч ба нийтлэлийн мэдээлэл -->
+      <div class="form-card">
+        <div class="form-card-head">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--crimson)"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span class="form-card-head-title">Зохиогч ба нийтлэлийн мэдээлэл</span>
+        </div>
+        <div class="form-card-body">
+          <div class="two-col">
+            <div class="form-group">
+              <label id="lbl-author_name">Зохиогч(ид) <span class="req-star">*</span></label>
+              <input class="form-control" type="text" name="author_name" id="f-author_name"
+                     value="{{ user.full_name if user else '' }}"
+                     placeholder="Овог Нэр, Хамтран зохиогч...">
+            </div>
+            <div class="form-group">
+              <label>Байгууллага</label>
+              <input class="form-control" type="text" value="{{ user.institution if user else '' }}" disabled
+                     style="opacity:.6;cursor:not-allowed" title="Профайлаас автоматаар орно">
+            </div>
+          </div>
+          <div class="three-col">
+            <div class="form-group">
+              <label>Боть (дугаар)</label>
+              <input class="form-control" type="number" name="volume" id="f-volume"
+                     value="55" min="1" max="200" placeholder="55">
+            </div>
+            <div class="form-group">
+              <label>Он</label>
+              <input class="form-control" type="number" name="year" id="f-year"
+                     value="{{ 2026 }}" min="2000" max="2100" placeholder="2026">
+            </div>
+            <div class="form-group">
+              <label id="lbl-pages">Нийт хуудас</label>
+              <input class="form-control" type="text" name="pages" id="f-pages"
+                     placeholder="Автоматаар тодорно...">
+            </div>
+          </div>
+          <div class="form-group">
+            <label id="lbl-doi">DOI</label>
+            <input class="form-control" type="text" name="doi" id="f-doi"
+                   placeholder="10.XXXX/... (автоматаар тодорно)">
+          </div>
+          <div id="af-notice" style="display:none" class="auto-cover-note">
+            <span>✦</span>
+            <span>PDF-ийн мэдээлэл автоматаар задлагдлаа. Талбаруудыг шалгаад засварлана уу.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PDF файл -->
+      <div class="form-card">
+        <div class="form-card-head">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--crimson)"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span class="form-card-head-title">PDF Файл <span style="color:var(--crimson)">*</span></span>
+        </div>
+        <div class="form-card-body">
+          <div class="file-zone" onclick="document.getElementById('pdfInput').click()" id="fileZone">
+            <div class="fz-icon" style="color:var(--crimson)"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg></div>
+            <h4>PDF файл оруулах</h4>
+            <p>Файл чирж тавих эсвэл дарж сонгоно уу<br>
+               <span style="color:var(--text-light);font-size:12px">Зөвхөн .pdf · Хамгийн ихдээ 20MB</span>
+            </p>
+          </div>
+          <input type="file" id="pdfInput" name="pdf_file" accept=".pdf"
+                 style="display:none" onchange="handleFile(this)">
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-card-head">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--crimson)"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <span class="form-card-head-title">Хавтас зураг <span style="color:var(--text-muted);font-weight:400;font-size:12px">(заавал биш)</span></span>
+        </div>
+        <div class="form-card-body">
+          <div class="auto-cover-note" id="autoCoverNote">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#1A4A90;flex-shrink:0"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>Зураг оруулаагүй тохиолдолд <strong>ЦАЦ сэтгүүлийн нүүр</strong> автоматаар тавигдана.</span>
+          </div>
+          <div style="display:flex;gap:16px;align-items:flex-start">
+            <div class="cover-preview" id="coverPreview">
+              <div class="cover-placeholder">
+                <div style="margin-bottom:6px;color:rgba(255,255,255,0.5)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+                <div style="font-size:11px;color:rgba(255,255,255,0.7)">Хавтас зураг</div>
+              </div>
+            </div>
+            <div style="flex:1">
+              <div class="file-zone file-zone-sm" onclick="document.getElementById('coverInput').click()" id="coverZone">
+                <div class="fz-icon" style="margin-bottom:8px;color:var(--crimson)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+                <h4 style="font-size:13px">Хавтас зураг сонгох</h4>
+                <p style="font-size:12px">JPG, PNG, WEBP · Хамгийн ихдээ 5MB</p>
+              </div>
+              <input type="file" id="coverInput" name="cover_file" accept="image/*"
+                     style="display:none" onchange="handleCover(this)">
+              <p style="font-size:11px;color:var(--text-light);margin-top:8px;line-height:1.5">
+                Зураг оруулбал таны зургийг ашиглана. Үгүй бол ЦАЦ сэтгүүлийн нүүр автоматаар тавигдана.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="submit-footer">
+        <button type="submit" class="btn btn-red">✦ Илгээх</button>
+        <a href="/" class="btn btn-outline">← Буцах</a>
+      </div>
+    </form>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function handleFile(inp) {
+  var z = document.getElementById('fileZone');
+  if (!inp.files[0]) return;
+  var f = inp.files[0];
+  var kb = (f.size / 1024).toFixed(0);
+
+  z.classList.add('has-file');
+  z.innerHTML = '<div class="fz-icon" style="color:#B86000"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>' +
+    '<h4 style="color:#1B3C72">' + f.name + '</h4>' +
+    '<p>' + kb + ' KB · Мэдээлэл задлаж байна...</p>';
+
+  try {
+    var fd = new FormData();
+    fd.append('pdf_file', f);
+    var resp = await fetch('/api/extract-pdf-meta', { method: 'POST', body: fd });
+    if (resp.ok) {
+      var meta = await resp.json();
+      autoFillFromMeta(meta);
+    }
+  } catch(e) {
+    console.warn('PDF meta extract failed:', e);
+  }
+
+  z.innerHTML = '<div class="fz-icon" style="color:#2D7D32"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>' +
+    '<h4 style="color:#2D7D32">' + f.name + '</h4>' +
+    '<p>' + kb + ' KB · PDF файл бэлэн байна</p>';
+}
+
+function autoFillFromMeta(meta) {
+  var map = {
+    'title_mn':    meta.title,
+    'abstract':    meta.abstract,
+    'keywords':    meta.keywords,
+    'f-author_name': meta.authors,
+    'f-doi':       meta.doi,
+    'f-pages':     meta.pages,
+  };
+  var filled = false;
+  for (var id in map) {
+    if (!map[id]) continue;
+    var el = document.getElementById(id) || document.querySelector('[name="' + id + '"]');
+    if (el && !el.value.trim()) {
+      el.value = map[id];
+      markAutoFilled(el);
+      filled = true;
+    }
+  }
+  if (filled) {
+    document.getElementById('af-notice').style.display = 'flex';
+  }
+}
+
+function markAutoFilled(el) {
+  var wrap = el.closest('.form-group');
+  if (!wrap || wrap.querySelector('.auto-badge')) return;
+  var lbl = wrap.querySelector('label');
+  if (!lbl) return;
+  var badge = document.createElement('span');
+  badge.className = 'auto-badge';
+  badge.textContent = '✦ Автоматаар олдлоо';
+  lbl.appendChild(badge);
+}
+
+function handleCover(inp) {
+  if (!inp.files[0]) return;
+  var f = inp.files[0];
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var prev = document.getElementById('coverPreview');
+    prev.innerHTML = '<img src="' + e.target.result + '" alt="cover">';
+    document.getElementById('coverZone').classList.add('has-file');
+    document.getElementById('coverZone').innerHTML =
+      '<div class="fz-icon" style="color:#2D7D32;margin-bottom:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>' +
+      '<h4 style="color:#2D7D32;font-size:12px">' + f.name + '</h4>';
+    document.getElementById('autoCoverNote').style.display = 'none';
+  };
+  reader.readAsDataURL(f);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,705 @@
+﻿{% extends 'base.html' %}
+{% block title %}Өгүүлэл шинжлэх{% endblock %}
+
+{% block head %}
+<style>
+/* ══ LAYOUT ══ */
+.rv-shell {
+  display: flex;
+  flex-direction: column;
+  max-width: 1300px;
+  margin: 24px auto 48px;
+  padding: 0 24px;
+}
+
+.rv-card {
+  border: 1px solid var(--border-soft);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  background: white;
+}
+
+/* Топ навигац */
+.rv-topbar {
+  background: white;
+  border-bottom: 1px solid var(--border-soft);
+  padding: 0 24px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.rv-topbar-title {
+  font-size: 14px; font-weight: 700; color: var(--text);
+  display: flex; align-items: center; gap: 8px;
+}
+.rv-topbar-meta {
+  font-size: 12px; color: var(--text-muted);
+}
+.rv-topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+
+/* Хоёр баганат хуваалт */
+.rv-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--border-soft);
+  align-items: start;
+}
+
+/* ── Зүүн панел: өгүүлэлийн мэдээлэл ── */
+.rv-left {
+  display: flex;
+  flex-direction: column;
+  border-right: 2px solid var(--border-soft);
+}
+.rv-left-head {
+  background: linear-gradient(135deg, var(--crimson-dark) 0%, var(--crimson) 60%, #1E3D7A 100%);
+  padding: 18px 24px;
+  flex-shrink: 0;
+  border-bottom-left-radius: 0;
+}
+.rv-left-head h2 {
+  font-family: 'Noto Serif', 'Noto Sans', Georgia, serif;
+  font-size: 17px; font-weight: 700; color: white;
+  line-height: 1.4; margin-bottom: 6px;
+}
+.rv-left-head .lh-meta { font-size: 12px; color: rgba(255,255,255,0.72); display: flex; gap: 10px; flex-wrap: wrap; }
+.rv-left-head .lh-sep { color: rgba(255,255,255,0.35); }
+
+.rv-left-body {
+  padding: 20px 24px;
+  background: var(--bg);
+}
+
+/* ── Баруун панел: шинжилгээний маягт ── */
+.rv-right {
+  display: flex;
+  flex-direction: column;
+  background: white;
+}
+.rv-right-head {
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--border-soft);
+  display: flex; align-items: center; justify-content: space-between;
+  background: white;
+}
+.rv-right-head-title {
+  font-size: 13px; font-weight: 700; color: var(--text);
+}
+.rv-right-body {
+  padding: 20px 24px;
+}
+
+.rv-footer {
+  border-top: 1px solid var(--border-soft);
+  padding: 12px 24px;
+  background: white;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px;
+}
+
+/* ── Мэдээллийн карт ── */
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.info-card {
+  background: white; border: 1px solid var(--border-soft);
+  border-radius: var(--r); padding: 12px 14px;
+}
+.ic-label {
+  font-size: 10px; font-weight: 700; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: .7px; margin-bottom: 4px;
+}
+.ic-val { font-size: 13px; font-weight: 600; color: var(--text); }
+
+/* ── Хураангуй ── */
+.abstract-box {
+  background: linear-gradient(135deg, var(--gold-pale), rgba(253,246,227,0.4));
+  border-left: 3px solid var(--gold);
+  border-radius: 0 var(--r) var(--r) 0;
+  padding: 14px 16px; margin-bottom: 16px;
+}
+.abstract-box .ab-label {
+  font-size: 10px; font-weight: 700; color: #1A4A90;
+  text-transform: uppercase; letter-spacing: .7px; margin-bottom: 8px;
+}
+.abstract-box .ab-text { font-size: 13px; color: var(--text-muted); line-height: 1.75; }
+
+/* ── PDF товч ── */
+.pdf-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--crimson-glow); border: 1.5px solid rgba(27,60,114,0.15);
+  color: var(--crimson); padding: 9px 18px; border-radius: var(--r);
+  font-size: 13px; font-weight: 600; transition: .2s; text-decoration: none;
+  margin-bottom: 16px;
+}
+.pdf-btn:hover { background: rgba(27,60,114,0.12); transform: translateY(-1px); }
+
+/* ── Хэсгийн гарчиг ── */
+.rv-sec { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .9px; margin-bottom: 10px; margin-top: 20px; }
+.rv-sec:first-child { margin-top: 0; }
+
+/* ── Шийдвэр товч ── */
+.verdict-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 4px; }
+.verdict-opt {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 12px 6px; border: 2px solid var(--border);
+  border-radius: var(--r); cursor: pointer; transition: .2s;
+  background: var(--bg); text-align: center; position: relative;
+}
+.verdict-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.verdict-opt .vo-icon { font-size: 22px; }
+.verdict-opt .vo-label { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+.verdict-opt.v-accept:has(input:checked),
+.verdict-opt.v-accept:hover { border-color: #2D7D32; background: rgba(45,125,50,0.07); }
+.verdict-opt.v-accept:has(input:checked) .vo-label { color: #2D7D32; }
+.verdict-opt.v-revise:has(input:checked),
+.verdict-opt.v-revise:hover { border-color: #B07D10; background: rgba(78,144,212,0.1); }
+.verdict-opt.v-revise:has(input:checked) .vo-label { color: #B07D10; }
+.verdict-opt.v-reject:has(input:checked),
+.verdict-opt.v-reject:hover { border-color: var(--crimson); background: var(--crimson-glow); }
+.verdict-opt.v-reject:has(input:checked) .vo-label { color: var(--crimson); }
+
+/* ── Шаардлага ── */
+.req-choice { display: flex; gap: 10px; }
+.req-opt {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 14px; border: 2px solid var(--border);
+  border-radius: var(--r); cursor: pointer; transition: .2s;
+  font-size: 13px; font-weight: 600; background: var(--bg); position: relative;
+}
+.req-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.req-opt.yes-opt:has(input:checked) { border-color: #2D7D32; background: rgba(45,125,50,0.07); color: #2D7D32; }
+.req-opt.no-opt:has(input:checked)  { border-color: var(--crimson); background: var(--crimson-glow); color: var(--crimson); }
+.req-opt:hover { border-color: var(--text-muted); }
+
+/* ── Шалгуур жагсаалт ── */
+.criteria-list { display: flex; flex-direction: column; gap: 6px; }
+.criteria-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; background: var(--bg); border: 1px solid var(--border-soft);
+  border-radius: var(--r); cursor: pointer; transition: .2s; font-size: 13px;
+}
+.criteria-item:has(input:checked) { border-color: #2D7D32; background: rgba(45,125,50,0.05); }
+.criteria-item input { width: 16px; height: 16px; accent-color: #2D7D32; cursor: pointer; flex-shrink: 0; }
+.criteria-item .ci-text { color: var(--text); }
+.criteria-item:has(input:checked) .ci-text { color: #1D5C1D; font-weight: 600; }
+
+/* ── Одны үнэлгээ ── */
+.rating-row { display: flex; gap: 8px; }
+.rating-box {
+  flex: 1; background: var(--bg); border: 1px solid var(--border-soft);
+  border-radius: var(--r); padding: 10px 12px; text-align: center;
+}
+.rb-label { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 8px; }
+.stars { display: flex; gap: 2px; justify-content: center; }
+.star { font-size: 16px; color: #DDD; cursor: pointer; transition: .15s; user-select: none; }
+.star.on { color: var(--gold); }
+.star:hover { transform: scale(1.25); }
+
+/* ── Textarea / word count ── */
+.ta-wrap { position: relative; }
+.word-count {
+  position: absolute; bottom: 9px; right: 10px;
+  font-size: 11px; color: var(--text-light);
+  background: rgba(255,255,255,0.85); padding: 1px 6px; border-radius: 6px;
+}
+
+/* ── Хурдан тэмдэглэл товчнууд ── */
+.quick-notes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.qn-tag {
+  font-size: 11px; padding: 4px 10px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--bg);
+  color: var(--text-muted); cursor: pointer; transition: .15s;
+  font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif;
+}
+.qn-tag:hover { border-color: var(--crimson); color: var(--crimson); background: var(--crimson-glow); }
+
+/* ── Баруун тийш гарчиг тэмдэглэл ── */
+.progress-bar {
+  height: 3px; background: var(--border-soft); border-radius: 3px;
+  margin-bottom: 16px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; border-radius: 3px;
+  background: linear-gradient(90deg, var(--gold), var(--crimson));
+  transition: width .3s;
+}
+
+/* ── Responsive ── */
+@media(max-width:960px) {
+  .rv-shell { padding: 0 12px; margin: 12px auto 32px; }
+  .rv-split { grid-template-columns: 1fr; }
+  .rv-left { border-right: none; border-bottom: 2px solid var(--border-soft); }
+}
+@media(max-width:600px) {
+  .rv-shell { padding: 0 8px; margin: 8px auto 24px; }
+  .rv-card { border-radius: 14px; }
+
+  /* Topbar */
+  .rv-topbar { height: auto; min-height: 44px; padding: 10px 14px; flex-wrap: wrap; gap: 6px; }
+  .rv-topbar-title { font-size: 13px; }
+  .rv-topbar-meta { font-size: 11px; }
+  .rv-topbar-right { display: none; }
+
+  /* Left panel */
+  .rv-left-head { padding: 14px 16px; }
+  .rv-left-head h2 { font-size: 15px; }
+  .rv-left-head .lh-meta { font-size: 11px; gap: 6px; }
+  .rv-left-body { padding: 14px 16px; }
+  .info-grid { grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .info-card { padding: 10px 11px; }
+  .ic-val { font-size: 12px; }
+
+  /* Right panel */
+  .rv-right-head { padding: 10px 14px; }
+  .rv-right-body { padding: 14px 16px; }
+  .rv-footer { padding: 10px 14px; flex-wrap: wrap; gap: 8px; }
+  .rv-footer > .btn { order: 2; }
+  .rv-footer > div { order: 1; width: 100%; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+
+  /* Verdict buttons */
+  .verdict-opt { padding: 10px 4px; }
+  .verdict-opt .vo-icon { font-size: 18px; }
+  .verdict-opt .vo-label { font-size: 10px; }
+
+  /* Criteria */
+  .criteria-item { padding: 8px 10px; font-size: 12px; }
+
+  /* Rating */
+  .rating-row { gap: 6px; }
+  .rating-box { padding: 8px 6px; }
+  .rb-label { font-size: 9px; margin-bottom: 6px; }
+  .star { font-size: 14px; }
+
+  /* Quick notes */
+  .quick-notes { gap: 5px; }
+  .qn-tag { font-size: 10px; padding: 4px 8px; }
+
+  /* Textarea */
+  .word-count { font-size: 10px; }
+}
+@media(max-width:380px) {
+  .info-grid { grid-template-columns: 1fr; }
+  .verdict-row { grid-template-columns: 1fr; }
+  .rating-row { flex-direction: column; }
+}
+
+/* ══ DARK MODE ══ */
+body.dark .rv-card { background: #112035; border-color: #1D3450; }
+body.dark .rv-topbar { background: #162B42; border-color: #1D3450; }
+body.dark .rv-topbar-title { color: #D6E8F5; }
+body.dark .rv-topbar-meta { color: #7AA5BF; }
+body.dark .rv-split { border-color: #1D3450; }
+body.dark .rv-left { border-color: #1D3450; }
+body.dark .rv-left-body { background: #0E1A28; }
+body.dark .rv-right { background: #112035; }
+body.dark .rv-right-head { background: #162B42; border-color: #1D3450; }
+body.dark .rv-right-head-title { color: #D6E8F5; }
+body.dark .rv-footer { background: #162B42; border-color: #1D3450; }
+body.dark .info-card { background: #162B42; border-color: #1D3450; }
+body.dark .ic-label { color: #7AA5BF; }
+body.dark .ic-val { color: #D6E8F5; }
+body.dark .abstract-box { background: rgba(78,144,212,0.07); border-color: rgba(78,144,212,0.3); }
+body.dark .abstract-box .ab-label { color: #82BAF0; }
+body.dark .abstract-box .ab-text { color: #B0C8DC; }
+body.dark .pdf-btn { background: rgba(27,60,114,0.25); border-color: rgba(78,144,212,0.25); color: #82BAF0; }
+body.dark .pdf-btn:hover { background: rgba(27,60,114,0.4); }
+body.dark .rv-sec { color: #7AA5BF; }
+body.dark .verdict-opt { background: #162B42; border-color: #1D3450; }
+body.dark .verdict-opt .vo-label { color: #9DC0DB; }
+body.dark .req-opt { background: #162B42; border-color: #1D3450; color: #9DC0DB; }
+body.dark .req-opt:hover { border-color: #4E90D4; }
+body.dark .req-opt.yes-opt:has(input:checked) { background: rgba(45,125,50,0.15); border-color: #2D7D32; color: #5DB85D; }
+body.dark .req-opt.no-opt:has(input:checked) { background: rgba(139,26,26,0.2); border-color: #C62828; color: #E05555; }
+body.dark .criteria-list { }
+body.dark .criteria-item { background: #162B42; border-color: #1D3450; color: #B0C8DC; }
+body.dark .criteria-item:has(input:checked) { background: rgba(45,125,50,0.12); border-color: #2D7D32; }
+body.dark .criteria-item:has(input:checked) .ci-text { color: #5DB85D; }
+body.dark .rating-box { background: #162B42; border-color: #1D3450; }
+body.dark .rb-label { color: #7AA5BF; }
+body.dark .star { color: #2A3E55; }
+body.dark .star.on { color: var(--gold); }
+body.dark .ta-wrap textarea { background: #162B42 !important; border-color: #1D3450 !important; color: #D6E8F5 !important; }
+body.dark .word-count { background: rgba(22,43,66,0.9); color: #7AA5BF; }
+body.dark .qn-tag { background: #162B42; border-color: #1D3450; color: #9DC0DB; }
+body.dark .qn-tag:hover { border-color: var(--crimson); color: var(--crimson); background: rgba(139,26,26,0.15); }
+body.dark .progress-bar { background: #1D3450; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="rv-shell">
+
+  <div class="rv-card">
+  <!-- ══ ТОП БАР ══ -->
+  <div class="rv-topbar">
+    <a href="/admin" class="btn btn-outline btn-xs">← Буцах</a>
+    <span class="rv-topbar-title">
+      {% if action == 'review' %}🔍 Шинжилгээний хэрэгсэл{% else %}✗ Татгалзах{% endif %}
+    </span>
+    <span class="rv-topbar-meta">ID #{{ article.id }}</span>
+    <div class="rv-topbar-right">
+      <div class="progress-bar" style="width:140px;margin:0">
+        <div class="progress-fill" id="formProgress" style="width:0%"></div>
+      </div>
+      <span id="progressLabel" style="font-size:11px;color:var(--text-muted);min-width:50px">0%</span>
+    </div>
+  </div>
+
+  <!-- ══ ХОЁР БАГАН ══ -->
+  <form method="POST" id="reviewForm">
+  <div class="rv-split">
+
+    <!-- ════ ЗҮҮН: ӨГҮҮЛЭЛИЙН МЭДЭЭЛЭЛ ════ -->
+    <div class="rv-left">
+      <div class="rv-left-head">
+        <h2>{{ article.title_mn }}</h2>
+        <div class="lh-meta">
+          <span>👤 {{ article.author_name }}</span>
+          <span class="lh-sep">·</span>
+          <span>🏷 {{ article.category }}</span>
+          <span class="lh-sep">·</span>
+          <span>📅 {{ article.submitted_at[:10] }}</span>
+        </div>
+      </div>
+
+      <div class="rv-left-body">
+        <!-- Мэдээллийн карт -->
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="ic-label">Зохиогч</div>
+            <div class="ic-val">{{ article.author_name }}</div>
+          </div>
+          <div class="info-card">
+            <div class="ic-label">Судалгааны чиглэл</div>
+            <div class="ic-val">{{ article.category }}</div>
+          </div>
+          <div class="info-card">
+            <div class="ic-label">Илгээсэн огноо</div>
+            <div class="ic-val">{{ article.submitted_at[:10] }}</div>
+          </div>
+          <div class="info-card">
+            <div class="ic-label">Статус</div>
+            <div class="ic-val">
+              <span class="status-{{ article.status }}">
+                {% if article.status == 'pending' %}Хүлээгдэж буй
+                {% elif article.status == 'reviewed' %}Шинжлэгдсэн
+                {% elif article.status == 'published' %}Нийтлэгдсэн
+                {% elif article.status == 'rejected' %}Татгалзсан
+                {% else %}{{ article.status }}{% endif %}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Хураангуй -->
+        {% if article.abstract %}
+        <div class="abstract-box">
+          <div class="ab-label">📄 Хураангуй</div>
+          <div class="ab-text">{{ article.abstract }}</div>
+        </div>
+        {% else %}
+        <div class="abstract-box">
+          <div class="ab-label">📄 Хураангуй</div>
+          <div class="ab-text" style="color:var(--text-light);font-style:italic">Хураангуй оруулаагүй байна.</div>
+        </div>
+        {% endif %}
+
+        <!-- Түлхүүр үгс -->
+        {% if article.keywords %}
+        <div style="margin-bottom:16px">
+          <div class="ic-label" style="margin-bottom:8px">🔑 Түлхүүр үгс</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            {% for kw in article.keywords.split(',') %}
+            <span class="badge b-gray">{{ kw.strip() }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Англи гарчиг -->
+        {% if article.title_en %}
+        <div class="info-card" style="margin-bottom:16px">
+          <div class="ic-label">🌐 Англи гарчиг</div>
+          <div class="ic-val" style="font-size:13px;font-weight:500">{{ article.title_en }}</div>
+        </div>
+        {% endif %}
+
+        <!-- PDF -->
+        {% if article.filename %}
+        <a href="/static/uploads/{{ article.filename }}" target="_blank" class="pdf-btn">
+          📄 PDF харах &nbsp;↗
+        </a>
+        {% endif %}
+
+        <!-- Шинжилгээний шалгуур ухагдахуун -->
+        <div class="info-card" style="margin-top:4px">
+          <div class="ic-label" style="margin-bottom:10px">💡 Шинжлэгчийн хэрэгсэл</div>
+          <div style="font-size:12px;color:var(--text-muted);line-height:1.7">
+            <div>• Арга зүйн үндэслэлийг нягтлана уу</div>
+            <div>• Ишлэлийн бүрэн бүтэн байдлыг шалгана уу</div>
+            <div>• Бүтэлд нийцсэн эсэхийг харна уу</div>
+            <div>• Хэл найруулга, зөв бичгийг анхаарна уу</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ БАРУУН: ШИНЖИЛГЭЭНИЙ МАЯГТ ════ -->
+    <div class="rv-right">
+      <div class="rv-right-head">
+        <span class="rv-right-head-title">
+          {% if action == 'review' %}✍ Шинжилгээний дүгнэлт{% else %}✗ Татгалзалтын шалтгаан{% endif %}
+        </span>
+        <span style="font-size:11px;color:var(--text-light)">* Заавал бөглөх</span>
+      </div>
+
+      <div class="rv-right-body">
+        {% if action == 'review' %}
+
+        <!-- Шийдвэр -->
+        <div class="rv-sec">📋 Шийдвэр</div>
+        <div class="verdict-row" style="margin-bottom:4px">
+          <label class="verdict-opt v-accept" onclick="setVerdict('accept')">
+            <input type="radio" name="_verdict" value="accept">
+            <div class="vo-icon">✅</div>
+            <div class="vo-label">Зөвшөөрөх</div>
+          </label>
+          <label class="verdict-opt v-revise" onclick="setVerdict('revise')">
+            <input type="radio" name="_verdict" value="revise">
+            <div class="vo-icon">📝</div>
+            <div class="vo-label">Засвар хийлгэх</div>
+          </label>
+          <label class="verdict-opt v-reject" onclick="setVerdict('reject')">
+            <input type="radio" name="_verdict" value="reject">
+            <div class="vo-icon">❌</div>
+            <div class="vo-label">Татгалзах</div>
+          </label>
+        </div>
+
+        <!-- Шаардлага (hidden, verdict-аас автоматаар тохируулна) -->
+        <div id="reqRow" style="display:none;margin-bottom:4px">
+          <div class="rv-sec" style="margin-top:16px">✔ Нийтлэлийн шаардлага хангасан эсэх</div>
+          <div class="req-choice">
+            <label class="req-opt yes-opt">
+              <input type="radio" name="meets_requirements" value="yes" id="reqYes">
+              ✓ Тийм, хангасан
+            </label>
+            <label class="req-opt no-opt">
+              <input type="radio" name="meets_requirements" value="no" id="reqNo">
+              ✗ Үгүй, хангаагүй
+            </label>
+          </div>
+        </div>
+
+        <!-- Шалгуур үзүүлэлт -->
+        <div class="rv-sec" style="margin-top:18px">☑ Шалгуур үзүүлэлт</div>
+        <div class="criteria-list" style="margin-bottom:4px">
+          <label class="criteria-item">
+            <input type="checkbox" name="c_methodology">
+            <span class="ci-text">Судалгааны арга зүй үндэслэлтэй</span>
+          </label>
+          <label class="criteria-item">
+            <input type="checkbox" name="c_originality">
+            <span class="ci-text">Анхдагч, бүтэлч хувь нэмэр оруулсан</span>
+          </label>
+          <label class="criteria-item">
+            <input type="checkbox" name="c_language">
+            <span class="ci-text">Хэл найруулга тодорхой, зөв</span>
+          </label>
+          <label class="criteria-item">
+            <input type="checkbox" name="c_references">
+            <span class="ci-text">Ишлэл, лавлагаа бүрэн зөв</span>
+          </label>
+          <label class="criteria-item">
+            <input type="checkbox" name="c_format">
+            <span class="ci-text">Форматын шаардлага хангасан</span>
+          </label>
+        </div>
+
+        <!-- Одны үнэлгээ -->
+        <div class="rv-sec" style="margin-top:18px">⭐ Чанарын үнэлгээ (1–5)</div>
+        <div class="rating-row" style="margin-bottom:4px">
+          <div class="rating-box">
+            <div class="rb-label">Агуулга</div>
+            <div class="stars" data-name="r_content">
+              <span class="star" data-v="1">★</span><span class="star" data-v="2">★</span>
+              <span class="star" data-v="3">★</span><span class="star" data-v="4">★</span>
+              <span class="star" data-v="5">★</span>
+            </div>
+            <input type="hidden" name="r_content" value="0">
+          </div>
+          <div class="rating-box">
+            <div class="rb-label">Судалгаа</div>
+            <div class="stars" data-name="r_research">
+              <span class="star" data-v="1">★</span><span class="star" data-v="2">★</span>
+              <span class="star" data-v="3">★</span><span class="star" data-v="4">★</span>
+              <span class="star" data-v="5">★</span>
+            </div>
+            <input type="hidden" name="r_research" value="0">
+          </div>
+          <div class="rating-box">
+            <div class="rb-label">Бичлэг</div>
+            <div class="stars" data-name="r_writing">
+              <span class="star" data-v="1">★</span><span class="star" data-v="2">★</span>
+              <span class="star" data-v="3">★</span><span class="star" data-v="4">★</span>
+              <span class="star" data-v="5">★</span>
+            </div>
+            <input type="hidden" name="r_writing" value="0">
+          </div>
+        </div>
+
+        {% endif %}
+
+        <!-- Хурдан тэмдэглэл -->
+        <div class="rv-sec" style="margin-top:18px">
+          {{ '💬 Шинжилгээний тайлбар' if action=='review' else '💬 Татгалзалтын шалтгаан' }} *
+        </div>
+        <div class="quick-notes">
+          {% if action == 'review' %}
+          <button type="button" class="qn-tag" onclick="appendNote('Судалгааны арга зүй нь дутуу боловсруулагдсан. ')">➕ Арга зүй</button>
+          <button type="button" class="qn-tag" onclick="appendNote('Ишлэлийн жагсаалт бүрэн биш байна. ')">➕ Ишлэл</button>
+          <button type="button" class="qn-tag" onclick="appendNote('Хэл найруулга сайжруулах шаардлагатай. ')">➕ Хэл</button>
+          <button type="button" class="qn-tag" onclick="appendNote('Дүгнэлт хэсгийг өргөжүүлэх хэрэгтэй. ')">➕ Дүгнэлт</button>
+          <button type="button" class="qn-tag" onclick="appendNote('Судалгааны үр дүн тодорхой, сайн танилцуулагдсан. ')">✓ Сайн</button>
+          {% else %}
+          <button type="button" class="qn-tag" onclick="appendNote('Сэдэв нь сэтгүүлийн чиглэлд нийцэхгүй байна. ')">➕ Сэдэв</button>
+          <button type="button" class="qn-tag" onclick="appendNote('Арга зүй нь шинжлэх ухааны стандартыг хангахгүй. ')">➕ Арга зүй</button>
+          <button type="button" class="qn-tag" onclick="appendNote('Хуулбарлалтын асуудал илэрсэн. ')">➕ Хуулбарлал</button>
+          {% endif %}
+        </div>
+
+        <div class="ta-wrap">
+          <textarea name="comment" id="reviewComment"
+                    rows="{{ 6 if action=='review' else 9 }}"
+                    class="form-control"
+                    style="resize:vertical;min-height:120px"
+                    placeholder="{{ 'Шинжилгээний үр дүн, санал зөвлөмжийг дэлгэрэнгүй бичнэ үү...' if action=='review' else 'Татгалзалтын шалтгааныг тодорхой бичнэ үү...' }}"
+                    oninput="onCommentInput(this)" required></textarea>
+          <span class="word-count" id="wordCount">0 үг</span>
+        </div>
+
+      </div><!-- rv-right-body -->
+
+      <div class="rv-footer">
+        <a href="/admin" class="btn btn-outline btn-sm">← Буцах</a>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span id="submitHint" style="font-size:11px;color:var(--text-light)"></span>
+          <button type="submit" class="btn btn-red" id="submitBtn">
+            {{ '✓ Шинжилгээ хадгалах' if action=='review' else '✗ Татгалзах' }}
+          </button>
+        </div>
+      </div>
+    </div><!-- rv-right -->
+
+  </div><!-- rv-split -->
+  </form>
+  </div><!-- rv-card -->
+
+</div><!-- rv-shell -->
+{% endblock %}
+
+{% block scripts %}
+<script>
+
+/* ── Шийдвэр товч: meets_requirements автоматаар тохируулна ── */
+function setVerdict(val) {
+  var reqRow = document.getElementById('reqRow');
+  reqRow.style.display = 'block';
+  if (val === 'accept') {
+    document.getElementById('reqYes').checked = true;
+  } else {
+    document.getElementById('reqNo').checked = true;
+  }
+  var btn = document.getElementById('submitBtn');
+  if (val === 'accept') {
+    btn.style.background = 'linear-gradient(135deg,#1B5E20,#2D7D32)';
+    btn.textContent = '✓ Зөвшөөрч хадгалах';
+  } else if (val === 'revise') {
+    btn.style.background = 'linear-gradient(135deg,#5B2C6F,#8E44AD)';
+    btn.textContent = '↻ Засвар хүсэх';
+  } else {
+    btn.style.background = 'linear-gradient(135deg,#7B1A1A,#C62828)';
+    btn.textContent = '✗ Татгалзах';
+  }
+  updateProgress();
+}
+
+/* ── Одны үнэлгээ ── */
+document.querySelectorAll('.stars').forEach(function(group) {
+  var stars = group.querySelectorAll('.star');
+  var name  = group.dataset.name;
+  var input = document.querySelector('input[name="' + name + '"]');
+  var cur   = 0;
+
+  function paint(v) {
+    stars.forEach(function(s, i) { s.classList.toggle('on', i < v); });
+  }
+
+  stars.forEach(function(star, i) {
+    star.addEventListener('mouseenter', function() { paint(i + 1); });
+    star.addEventListener('mouseleave', function() { paint(cur); });
+    star.addEventListener('click', function() {
+      cur = i + 1;
+      input.value = cur;
+      paint(cur);
+      updateProgress();
+    });
+  });
+});
+
+/* ── Үг тоолох ── */
+function onCommentInput(el) {
+  var words = el.value.trim() ? el.value.trim().split(/\s+/).length : 0;
+  document.getElementById('wordCount').textContent = words + ' үг';
+  updateProgress();
+}
+
+/* ── Хурдан тэмдэглэл ── */
+function appendNote(text) {
+  var ta = document.getElementById('reviewComment');
+  var v  = ta.value;
+  if (v && !v.endsWith(' ') && !v.endsWith('\n')) v += ' ';
+  ta.value = v + text;
+  ta.focus();
+  onCommentInput(ta);
+}
+
+/* ── Явцын мөр ── */
+function updateProgress() {
+  var steps = 0, done = 0;
+  var form = document.getElementById('reviewForm');
+  if (!form) return;
+
+  var isReview = {{ 'true' if action=='review' else 'false' }};
+
+  if (isReview) {
+    steps = 3;
+    var verdict = form.querySelector('input[name="_verdict"]:checked');
+    if (verdict) done++;
+    var cbs = form.querySelectorAll('input[name^="c_"]:checked');
+    if (cbs.length > 0) done++;
+  } else {
+    steps = 1;
+  }
+
+  var comment = document.getElementById('reviewComment');
+  if (comment && comment.value.trim().split(/\s+/).filter(Boolean).length >= 10) done++;
+
+  var pct = steps > 0 ? Math.round((done / steps) * 100) : 0;
+  document.getElementById('formProgress').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = pct + '%';
+
+  var hint = document.getElementById('submitHint');
+  if (pct < 100) {
+    hint.textContent = pct === 0 ? 'Маягтыг бөглөнө үү' : 'Бараг дууссан...';
+  } else {
+    hint.textContent = '✓ Бэлэн';
+    hint.style.color = '#2D7D32';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', updateProgress);
+</script>
+{% endblock %}

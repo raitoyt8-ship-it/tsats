@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(python --version)",
+      "PowerShell(python -m pip --version)",
+      "PowerShell(cd \"c:\\\\Users\\\\RaiTo\\\\Documents\\\\tsats\"; $env:PYTHONIOENCODING=\"utf-8\"; python app.py)",
+      "PowerShell(Start-Process \"http://127.0.0.1:5000\")",
+      "PowerShell(python -c \"import jinja2; print\\(jinja2.__version__\\)\")",
+      "PowerShell(python -m pip install --upgrade jinja2 2>&1)",
+      "PowerShell(tail -5)",
+      "PowerShell(python -m pip install --upgrade jinja2)",
+      "PowerShell(python -c \"from fastapi.templating import Jinja2Templates; import inspect; print\\(inspect.signature\\(Jinja2Templates.__init__\\)\\)\")",
+      "PowerShell(python -c \"import app; print\\('OK'\\)\")",
+      "PowerShell(cd \"c:\\\\Users\\\\RaiTo\\\\Documents\\\\tsats\"; $proc = Get-Process -Name \"python\" -ErrorAction SilentlyContinue; if \\($proc\\) { Write-Host \"Server running \\(PID: $\\($proc.Id\\)\\)\" } else { Write-Host \"Server not running — starting...\" ; Start-Process python -ArgumentList \"-m uvicorn app:app --reload --port 8000\" -NoNewWindow })",
+      "PowerShell(Start-Process \"http://localhost:8000/admin\")"
+    ]
+  }
+}

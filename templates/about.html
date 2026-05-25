@@ -1,0 +1,103 @@
+﻿{% extends 'base.html' %}
+{% block title %}Бидний тухай{% endblock %}
+{% block head %}
+<style>
+.about-header {
+  background: linear-gradient(160deg, var(--crimson-dark) 0%, var(--crimson) 60%, #1E3D7A 100%);
+  padding: 48px 64px 40px;
+  position: relative; overflow: hidden;
+}
+.about-header::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+}
+.about-header-inner {
+  position: relative; z-index: 1;
+  max-width: 860px; margin: 0 auto; text-align: center;
+}
+.about-label {
+  display: inline-block;
+  background: rgba(78,144,212,0.2);
+  border: 1px solid rgba(78,144,212,0.35);
+  color: var(--gold-light);
+  font-size: 11px; font-weight: 700;
+  padding: 4px 16px; border-radius: 20px;
+  letter-spacing: 1.2px; text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.about-header h1 {
+  font-family: 'Noto Serif', 'Noto Sans', Georgia, serif;
+  font-size: 32px; font-weight: 800; color: white;
+  margin-bottom: 12px; line-height: 1.25;
+}
+.about-header p {
+  font-size: 15px; color: rgba(255,255,255,0.78);
+  max-width: 600px; margin: 0 auto; line-height: 1.7;
+}
+.page-wrap{margin:30px 0;padding:0 64px}
+.info-card{background:white;border:1px solid var(--border);border-radius:12px;padding:28px 32px;margin-bottom:20px}
+.info-card h2{font-size:18px;font-weight:700;color:var(--crimson);margin-bottom:14px;border-bottom:2px solid var(--gold);padding-bottom:8px}
+.info-card p{font-size:14px;line-height:1.8;color:var(--text-muted);margin-bottom:10px}
+.info-card ul{padding-left:20px;font-size:14px;color:var(--text-muted);line-height:1.9}
+.scope-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.scope-item{background:var(--bg-soft);border-radius:10px;padding:14px;border-left:3px solid var(--crimson)}
+.scope-item strong{font-size:14px;color:var(--text);display:block;margin-bottom:4px}
+.scope-item p{font-size:12px;margin:0}
+@media(max-width:700px){.page-wrap{padding:0 16px}.about-header{padding:32px 20px 28px;}.about-header h1{font-size:24px}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="about-header">
+  <div class="about-header-inner">
+    <div class="about-label" data-i18n="about-label">✦ Сэтгүүлийн тухай</div>
+    <h1 data-i18n="about-title"> ҮБХИС.ЦАЦ Сэтгүүл</h1>
+    <p data-i18n="about-sub">Үндэсний Батлан Хамгаалахын Их Сургуулийн эрдэм шинжилгээний сэтгүүл</p>
+  </div>
+</div>
+<div class="page-wrap">
+
+  <div class="info-card">
+    <h2>ЦАЦ сэтгүүлийн тухай</h2>
+    <p>ҮБХИС-ийн Эрдэм шинжилгээ, инновацын хэлтэсээс эрхлэн гаргаж буй <strong>"ЦАЦ"</strong> сэтгүүл нь үндэсний болон олон улсын түвшний батлан хамгаалах, аюулгүй байдал, цэргийн боловсрол, судалгаа хөгжүүлэлт, шинжлэх ухаан, инновацын чиглэлээр хийгдсэн эрдэм шинжилгээ, судалгааны бүтээлүүдийг нийтэлдэг мэргэжлийн олон улсын сэтгүүл юм.</p>
+    <p>Өнөөдрийг хүртэл <strong>26 жилийн</strong> туршид, нийт <strong>55 дугаарыг</strong> улирал тутамдаа хэвлэн гаргажээ. 1999 онд үүсгэн байгуулагдсан сэтгүүл нь Монгол Улсын цэрэг-боловсролын тэргүүлэх эрдэм шинжилгээний хэвлэлийн нэг болоод байна.</p>
+  </div>
+
+  <div class="info-card">
+    <h2>Нийтлэлийн хамрах хүрээ</h2>
+    <div class="scope-grid">
+      <div class="scope-item"><strong>🛡 Аюулгүй байдал</strong><p>Аюулгүй байдал, батлан хамгаалах сургалт, судалгаа</p></div>
+      <div class="scope-item"><strong>🎓 Боловсрол</strong><p>Батлан хамгаалах боловсрол, цэргийн сургалт, судалгаа</p></div>
+      <div class="scope-item"><strong>⚙ Техник</strong><p>Цэргийн техник, зэвсэглэл, инновацын судалгаа</p></div>
+      <div class="scope-item"><strong>🔬 Шинжлэх ухаан</strong><p>Эрдэм шинжилгээ, сургалт судалгааны аргазүй</p></div>
+      <div class="scope-item"><strong>📜 Түүх</strong><p>Дайны түүх, туршлага, сургамжийг шинжлэх ухаанч байдлаар судалсан бүтээлүүд</p></div>
+    </div>
+  </div>
+
+  <div class="info-card" id="index">
+    <h2>Индексжүүлэлт ба лиценз</h2>
+    <ul>
+      <li>Creative Commons Attribution 4.0 International (CC BY 4.0) лиценз</li>
+      <li>MongoliaJOL — Mongolia Journals Online платформд бүртгэлтэй</li>
+      <li>DOI бүртгэлийн тогтолцоог нэвтрүүлэх төлөвлөгөөтэй</li>
+      <li>Олон улсын индексжүүлэлт (Scopus, Web of Science) чиглэлд хөгжүүлэлт явагдаж байна</li>
+    </ul>
+  </div>
+
+  <div class="info-card">
+    <h2>Редакцын зөвлөл</h2>
+    <p>ЦАЦ сэтгүүлийн редакцын зөвлөл нь ҮБХИС болон бусад байгууллагын эрдэмтэн судлаачдаас бүрддэг. Редакцын зөвлөл нь сэтгүүлийн чиглэл, нийтлэлийн бодлого, чанарын хяналтыг хариуцдаг.</p>
+    <p>Редакц: <a href="mailto:tsats@mnu.edu.mn" style="color:var(--crimson)">tsats@mnu.edu.mn</a></p>
+  </div>
+
+  <div class="info-card">
+    <h2>Хөгжлийн зорилго</h2>
+    <ul>
+      <li>Сэтгүүлийг цахим хэлбэрээр архивлах, олон нийтэд нээлттэй болгох</li>
+      <li>Редакцын үйл ажиллагааг иж бүрэн цахим хэлбэрт шилжүүлэх</li>
+      <li>Олон улсын эрдэм шинжилгээний индексжүүлэлтэд бүртгүүлэх</li>
+      <li>AI-д суурилсан хянан магадлалын систем нэвтрүүлэх</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

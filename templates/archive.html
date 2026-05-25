@@ -1,0 +1,567 @@
+{% extends 'base.html' %}
+{% block title %}Архив — Хайлт{% endblock %}
+
+{% block head %}
+<style>
+/* ══════════════════════════════════════════════
+   ХУУДАСНЫ ТОЛГОЙ — Хөх градиент дэвсгэр
+   SVG хээтэй, гарчиг болон тайлбар текст
+══════════════════════════════════════════════ */
+.arch-header {
+  background: linear-gradient(160deg, var(--crimson-dark) 0%, var(--crimson) 60%, #1E3D7A 100%);
+  padding: 48px 64px 40px;
+  position: relative; overflow: hidden;
+}
+/* Дэвсгэрийн SVG хээ — нүүр хуудасны баатар хэсэгтэй ижил загвар */
+.arch-header::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+}
+/* Агуулгыг хээний дээр байрлуулах */
+.arch-header-inner {
+  position: relative; z-index: 1;
+  max-width: 860px; margin: 0 auto; text-align: center;
+}
+/* Архивын гарчиг */
+.arch-header h1 {
+  font-family: 'Noto Serif', 'Noto Sans', Georgia, serif;
+  font-size: 32px; font-weight: 800; color: white;
+  margin-bottom: 12px; line-height: 1.25;
+}
+/* Архивын тайлбар */
+.arch-header p {
+  font-size: 15px; color: rgba(255,255,255,0.78);
+  max-width: 600px; margin: 0 auto; line-height: 1.7;
+}
+
+/* ══════════════════════════════════════════════
+   ҮНДСЭН АГУУЛГА — Хоёр баганатай layout
+   Зүүн 280px: шүүлтүүр самбар | Баруун: үр дүн
+══════════════════════════════════════════════ */
+.arch-body {
+  padding: 32px 64px;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+/* ══ ЗҮҮН ШҮҮЛТҮҮР САМБАР ══ */
+/* top: 90px — navigation bar-ийн доор хөлдөх (sticky) */
+.filter-panel {
+  background: white;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--rl);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 90px;
+}
+/* Шүүлтүүр самбарын толгой хэсэг */
+.fp-head {
+  background: linear-gradient(135deg, var(--bg), white);
+  border-bottom: 2px solid var(--gold);
+  padding: 16px 20px;
+  display: flex; align-items: center; gap: 8px;
+}
+.fp-head h3 {
+  font-size: 14px; font-weight: 700; color: var(--text);
+  letter-spacing: .3px;
+}
+/* Шүүлтүүрийн талбаруудын хавтас */
+.fp-body { padding: 20px; }
+/* Нэг шүүлтүүрийн бүлэг */
+.fp-group { margin-bottom: 18px; }
+.fp-group:last-of-type { margin-bottom: 0; }
+/* Шүүлтүүрийн гарчиг (жижиг тэмдэглэл) */
+.fp-label {
+  font-size: 10px; font-weight: 800; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: .9px; margin-bottom: 7px;
+  display: block;
+}
+
+/* ── Хайлтын оролт ── */
+.fp-search {
+  display: flex; align-items: center;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden; transition: .2s;
+  background: var(--bg);
+}
+/* Анхаарал хандсан үед хүрээний өнгийг өөрчлөнө */
+.fp-search:focus-within {
+  border-color: var(--crimson);
+  box-shadow: 0 0 0 3px rgba(27,60,114,0.08);
+  background: white;
+}
+.fp-search .si { padding: 0 10px; color: var(--text-muted); font-size: 14px; flex-shrink: 0; }
+.fp-search input {
+  flex: 1; border: none; outline: none; background: transparent;
+  padding: 10px 10px 10px 0; font-size: 13px; color: var(--text);
+  font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif;
+}
+.fp-search input::placeholder { color: var(--text-light); }
+
+/* ── Dropdown сонголт ── */
+/* -webkit-appearance: none — хөтчийн стандарт харагдалтыг цуцлаад SVG сумаар орлуулна */
+.fp-select {
+  width: 100%;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r);
+  padding: 10px 12px;
+  font-size: 13px; color: var(--text);
+  background: var(--bg);
+  outline: none; transition: .2s;
+  font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23999' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+}
+.fp-select:focus {
+  border-color: var(--crimson);
+  box-shadow: 0 0 0 3px rgba(27,60,114,0.08);
+  background-color: white;
+}
+
+/* ── Шүүлтүүрийн товчнуудын мөр ── */
+.fp-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 20px; border-top: 1px solid var(--border-soft); padding-top: 18px; }
+.fp-actions .btn { justify-content: center; font-size: 13px; }
+
+/* ── Одоо идэвхтэй шүүлтүүрүүдийг жагсаан харуулах ── */
+.active-filters { margin-top: 14px; }
+.af-label { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 7px; }
+.af-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Нэг идэвхтэй шүүлтүүрийн жижиг шошго — × дарахад тухайн шүүлтүүрийг цуцална */
+.af-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--crimson-glow); border: 1px solid rgba(27,60,114,0.15);
+  color: var(--crimson); padding: 4px 10px; border-radius: 20px;
+  font-size: 11px; font-weight: 600;
+}
+.af-chip a { color: var(--crimson); font-weight: 700; margin-left: 2px; opacity: .7; }
+.af-chip a:hover { opacity: 1; }
+
+/* ── Шүүлтүүрийн тоон мэдээлэл (олдсон тоо, дугаарын тоо) ── */
+.fp-stats {
+  background: var(--bg);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.fps-item { text-align: center; }
+.fps-num {
+  font-size: 22px; font-weight: 800;
+  color: var(--crimson); line-height: 1; display: block;
+}
+.fps-lbl { font-size: 10px; color: var(--text-muted); margin-top: 3px; text-transform: uppercase; letter-spacing: .7px; }
+
+/* ══ БАРУУН ҮНДСЭН ХЭСЭГ ══ */
+
+/* Хайлтын үр дүнгийн мэдэгдлийн мөр */
+.results-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  background: white; border: 1px solid var(--border-soft);
+  border-radius: var(--r); padding: 12px 18px;
+  margin-bottom: 18px; box-shadow: var(--shadow-sm);
+  font-size: 13px;
+}
+.rb-count { font-weight: 800; color: var(--crimson); font-size: 16px; }
+.rb-query { color: var(--text-muted); }
+.rb-query strong { color: var(--crimson); font-style: italic; }
+
+/* ── Өгүүллийн карт (ном хэлбэр) ── */
+/* archive.html ба index.html-д адил карт загвар хэрэглэнэ */
+.art-card {
+  display: flex; gap: 18px;
+  text-decoration: none; color: inherit;
+  background: white; border: 1px solid var(--border-soft);
+  border-radius: var(--rl); padding: 16px 18px 16px 16px;
+  margin-bottom: 14px; transition: .25s;
+  box-shadow: var(--shadow-sm);
+}
+.art-card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+  border-color: rgba(27,60,114,0.12);
+}
+/* Гар хөдлөхөд гарчгийн өнгийг өөрчлөнө */
+.art-card:hover .art-title { color: var(--crimson); }
+
+/* ── Номын хавтас ── */
+.book-cover {
+  flex-shrink: 0; width: 88px; height: 124px;
+  border-radius: 4px 6px 6px 4px; overflow: hidden;
+  position: relative;
+  background: linear-gradient(160deg, var(--crimson-dark), var(--crimson) 60%, #1E3D7A);
+  box-shadow: 3px 3px 10px rgba(0,0,0,0.18), -2px 0 0 rgba(0,0,0,0.1), inset -3px 0 6px rgba(0,0,0,0.12);
+  display: flex; align-items: center; justify-content: center;
+}
+.book-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Зураг байхгүй үед орлуулах загвар */
+.book-cover-ph {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 8px; text-align: center; width: 100%;
+}
+.book-cover-ph .bc-logo {
+  font-size: 8px; font-weight: 800; color: var(--gold-light);
+  letter-spacing: 1px; margin-bottom: 8px;
+  border-bottom: 1px solid rgba(78,144,212,0.35); padding-bottom: 5px; width: 100%;
+}
+.book-cover-ph .bc-title {
+  font-size: 9px; color: rgba(255,255,255,0.9);
+  line-height: 1.4; font-weight: 600;
+  /* 5 мөрөөс хэтэрсэн бол "..." харуулна */
+  display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
+}
+/* Номын нуруу */
+.book-cover::before {
+  content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 7px;
+  background: linear-gradient(to right, rgba(0,0,0,0.28), rgba(0,0,0,0.06));
+  z-index: 1;
+}
+/* Агуулгын хэсэг */
+.book-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+/* Шошгонуудын мөр */
+.art-badges { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
+.art-title {
+  font-size: 15px; font-weight: 700; line-height: 1.5;
+  margin-bottom: 5px; color: var(--text); transition: .2s;
+  font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif;
+}
+/* Англи гарчиг */
+.art-en { font-size: 12px; color: var(--text-light); font-style: italic; margin-bottom: 10px; }
+/* Хураангуй — 3 мөрт хязгаарлана */
+.art-abstract {
+  font-size: 13px; color: var(--text-muted);
+  line-height: 1.75; margin-bottom: 14px;
+  display: -webkit-box; -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical; overflow: hidden;
+}
+/* Доод мөр: зохиогч + үзсэн/татсан тоо */
+.art-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; color: var(--text-light);
+  border-top: 1px solid var(--border-soft); padding-top: 12px;
+  flex-wrap: wrap; gap: 8px;
+}
+.art-author { display: flex; align-items: center; gap: 6px; color: var(--text-muted); font-weight: 500; }
+/* Зохиогчийн нэрийн эхний 2 үсгийг дугуйд харуулна */
+.art-author-icon {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  color: var(--crimson-dark); font-size: 10px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.art-stats { display: flex; gap: 12px; color: var(--text-light); }
+.art-stat { display: flex; align-items: center; gap: 4px; }
+
+/* ══ ХУУДАСЛАЛТ ══ */
+/* Олон хуудастай үр дүнд хуудасны товчнуудыг харуулна */
+.pagination {
+  display: flex; gap: 6px; justify-content: center;
+  margin-top: 32px; flex-wrap: wrap;
+}
+.pagination a, .pagination span {
+  min-width: 38px; height: 38px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--border);
+  border-radius: 10px; font-size: 13px; font-weight: 600;
+  background: white; color: var(--text); transition: .2s;
+  box-shadow: var(--shadow-sm); padding: 0 8px;
+}
+.pagination a:hover { border-color: var(--crimson); color: var(--crimson); background: var(--crimson-glow); }
+/* Одоогийн хуудас — цэнхэр өнгөтэй */
+.pagination .cur {
+  background: linear-gradient(135deg, var(--crimson), var(--crimson-light));
+  color: white; border-color: transparent;
+  box-shadow: 0 4px 14px rgba(27,60,114,0.25);
+}
+/* Хуудасны орхигдол цэг "…" */
+.pagination .dots { border: none; background: none; box-shadow: none; color: var(--text-muted); }
+
+/* ══ ХООСОН БАЙДАЛ — Үр дүн олдоогүй үед ══ */
+.no-results {
+  background: white; border: 1px solid var(--border-soft);
+  border-radius: var(--rl); padding: 80px 40px;
+  text-align: center; box-shadow: var(--shadow-sm);
+}
+.no-results .nr-icon { margin-bottom: 18px; display: flex; justify-content: center; }
+.no-results h3 {
+  font-size: 20px; color: var(--text); margin-bottom: 10px;
+}
+.no-results p { font-size: 14px; color: var(--text-muted); margin-bottom: 24px; line-height: 1.7; }
+
+/* ══ RESPONSIVE — Дэлгэцийн хэмжээгээр тохируулга ══ */
+/* 860px-ээс бага: нэг баганад шилжинэ */
+@media(max-width:860px) {
+  .arch-body { grid-template-columns: 1fr; padding: 20px; }
+  .arch-header { padding: 32px 20px 28px; }
+  .arch-header h1 { font-size: 24px; }
+  /* Гар утасны дэлгэцэнд шүүлтүүр хөлдөхгүй */
+  .filter-panel { position: static; }
+}
+/* 600px-ээс бага: гар утасны хэмжээ */
+@media(max-width:600px) {
+  .arch-body { padding: 14px; gap: 14px; }
+  .arch-header { padding: 24px 16px 20px; }
+  .arch-header h1 { font-size: 20px; }
+  .results-bar { flex-direction: column; gap: 10px; align-items: flex-start; }
+  .results-bar select { width: 100%; }
+  .pagination { gap: 4px; }
+  .page-btn { min-width: 34px; height: 34px; font-size: 12px; }
+  .art-card { gap: 12px; padding: 12px; }
+  .book-cover { width: 68px; height: 96px; }
+  .art-abstract { -webkit-line-clamp: 2; }
+  .fp-head { padding: 12px 14px; }
+  .fp-body { padding: 14px; }
+}
+@media(max-width:400px) {
+  .arch-header h1 { font-size: 18px; }
+  .book-cover { width: 58px; height: 82px; }
+  .art-card { gap: 10px; padding: 10px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ══ ХУУДАСНЫ ТОЛГОЙ: Архивын гарчиг, тайлбар ══ -->
+<div class="arch-header">
+  <div class="arch-header-inner">
+    <h1 data-i18n="arch-title"> Бүтээлийн Архив</h1>
+    <p data-i18n="arch-sub">Нийтлэгдсэн эрдэм шинжилгээний бүтээлүүд</p>
+  </div>
+</div>
+
+<!-- ══ ҮНДСЭН АГУУЛГА: Хоёр баганатай — шүүлтүүр + үр дүн ══ -->
+<div class="arch-body">
+
+  <!-- ── ЗҮҮН: Хайлт болон шүүлтүүрийн самбар ── -->
+  <aside>
+    <div class="filter-panel">
+      <!-- Самбарын толгой -->
+      <div class="fp-head">
+        <span style="font-size:16px"></span>
+        <h3 data-i18n="filter-head">Хайлт ба Шүүлтүүр</h3>
+      </div>
+      <div class="fp-body">
+
+        <!-- Одоогийн хайлтын үр дүнгийн тоо -->
+        <div class="fp-stats">
+          <div class="fps-item">
+            <span class="fps-num">{{ total }}</span>
+            <div class="fps-lbl" data-i18n="stat-found">Олдсон</div>
+          </div>
+          <div class="fps-item">
+            <span class="fps-num">{{ issues|length }}</span>
+            <div class="fps-lbl" data-i18n="stat-volumes-lbl">Дугаар</div>
+          </div>
+        </div>
+
+        <!-- Хайлт болон шүүлтүүрийн маягт — GET аргаар /archive руу илгээнэ -->
+        <form method="get" action="/archive" id="filterForm">
+
+          <!-- Текст хайлтын оролт -->
+          <div class="fp-group">
+            <span class="fp-label" data-i18n="lbl-search-input"> Хайлт</span>
+            <div class="fp-search">
+              <span class="si"></span>
+              <input type="text" name="q" value="{{ q }}"
+                     placeholder="Гарчиг, зохиогч, түлхүүр үг..."
+                     onkeydown="if(event.key==='Enter'){document.getElementById('filterForm').submit()}">
+            </div>
+          </div>
+
+          <!-- Судалгааны чиглэлээр шүүх — сонгоход шууд маягт илгээнэ -->
+          <div class="fp-group">
+            <span class="fp-label" data-i18n="lbl-category"> Судалгааны чиглэл</span>
+            <select name="cat" class="fp-select" onchange="document.getElementById('filterForm').submit()">
+              <option value="">— Бүгд —</option>
+              {% for c in cats %}
+              <option value="{{ c }}" {{ 'selected' if cat==c }}>{{ c }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Сэтгүүлийн дугаараар шүүх — сонгоход шууд маягт илгээнэ -->
+          <div class="fp-group">
+            <span class="fp-label" data-i18n="lbl-volume"> Сэтгүүлийн дугаар</span>
+            <select name="vol" class="fp-select" onchange="document.getElementById('filterForm').submit()">
+              <option value="">— Бүгд —</option>
+              {% for i in issues %}
+              <option value="{{ i.number }}" {{ 'selected' if vol==i.number|string }}>
+                ЦАЦ №{{ i.number }} — {{ i.year }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Хайх болон шүүлтүүр цуцлах товчнууд -->
+          <div class="fp-actions">
+            <button type="submit" class="btn btn-red btn-sm" data-i18n="btn-filter-search">Хайх</button>
+            {% if q or cat or vol %}
+            <a href="/archive" class="btn btn-outline btn-sm" data-i18n="btn-clear-filter">✕ Шүүлтүүр арилгах</a>
+            {% endif %}
+          </div>
+        </form>
+
+        <!-- Идэвхтэй шүүлтүүрүүд: × дарах бүрт тухайн шүүлтүүрийг хасна -->
+        {% if q or cat or vol %}
+        <div class="active-filters" style="margin-top:16px">
+          <div class="af-label">Идэвхтэй шүүлтүүр:</div>
+          <div class="af-chips">
+            {% if q %}
+            <span class="af-chip">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> "{{ q[:20] }}{% if q|length > 20 %}...{% endif %}"
+              <!-- q-г хасаж, cat болон vol-г хадгалсан холбоос -->
+              <a href="/archive?cat={{ cat }}&vol={{ vol }}">×</a>
+            </span>
+            {% endif %}
+            {% if cat %}
+            <span class="af-chip">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg> {{ cat }}
+              <!-- cat-г хасаж, q болон vol-г хадгалсан холбоос -->
+              <a href="/archive?q={{ q }}&vol={{ vol }}">×</a>
+            </span>
+            {% endif %}
+            {% if vol %}
+            <span class="af-chip">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> №{{ vol }}
+              <!-- vol-г хасаж, q болон cat-г хадгалсан холбоос -->
+              <a href="/archive?q={{ q }}&cat={{ cat }}">×</a>
+            </span>
+            {% endif %}
+          </div>
+        </div>
+        {% endif %}
+
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── БАРУУН: Хайлтын үр дүн ── -->
+  <main>
+
+    <!-- Нийт олдсон тоог харуулах мэдэгдлийн мөр -->
+    <div class="results-bar">
+      <div>
+        {% if q or cat or vol %}
+          <span class="rb-count">{{ total }}</span>
+          <span class="rb-query"> үр дүн олдлоо
+            {% if q %} — <strong>"{{ q }}"</strong>{% endif %}
+            {% if cat %} · {{ cat }}{% endif %}
+            {% if vol %} · №{{ vol }} дугаар{% endif %}
+          </span>
+        {% else %}
+          Нийт <span class="rb-count">{{ total }}</span> нийтлэгдсэн өгүүлэл
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Өгүүлэлийн жагсаалт — номын хавтас хэлбэрт -->
+    {% if articles %}
+      {% for a in articles %}
+      <!-- Дарахад өгүүллийн дэлгэрэнгүй хуудас руу очно -->
+      <a href="/article/{{ a.id }}" class="art-card">
+
+        <!-- Зүүн: Номын хавтас -->
+        <div class="book-cover">
+          {% if a.cover_image %}
+          <img src="/static/uploads/{{ a.cover_image }}" alt="{{ a.title_mn }}" loading="lazy" decoding="async">
+          {% else %}
+          <!-- Хавтас зураг байхгүй бол орлуулах загвар -->
+          <div class="book-cover-ph">
+            <div class="bc-logo">ҮБХИС.ЦАЦ</div>
+            <div class="bc-title">{{ a.title_mn }}</div>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Баруун: Өгүүллийн мэдээлэл -->
+        <div class="book-body">
+          <!-- Ангилал, дугаар, оны шошгонууд -->
+          <div class="art-badges">
+            <span class="badge b-red">{{ a.category }}</span>
+            <span class="badge b-gold">ЦАЦ №{{ a.volume }}</span>
+            <span class="badge b-blue">{{ a.year }}</span>
+          </div>
+          <!-- Монгол гарчиг -->
+          <div class="art-title">{{ a.title_mn }}</div>
+          <!-- Англи гарчиг (байгаа бол) -->
+          {% if a.title_en %}<div class="art-en">{{ a.title_en }}</div>{% endif %}
+          <!-- Хураангуй (байгаа бол) -->
+          {% if a.abstract %}<div class="art-abstract">{{ a.abstract }}</div>{% endif %}
+          <!-- Доод мөр: зохиогч + үзсэн/татсан тоо -->
+          <div class="art-foot" style="margin-top:auto">
+            <div class="art-author">
+              <!-- Зохиогчийн нэрийн эхний 2 үсэг дугуйд -->
+              <div class="art-author-icon">{{ a.author_name[:2].upper() }}</div>
+              <span>{{ a.author_name }}{% if a.pages %} · х.{{ a.pages }}{% endif %}</span>
+            </div>
+            <div class="art-stats">
+              <span class="art-stat"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> {{ a.views }}</span>
+              <span class="art-stat"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> {{ a.downloads }}</span>
+            </div>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+
+      <!-- ── Хуудаслалт: олон хуудастай үр дүнд ── -->
+      <!-- pages тоог тооцоолно: (нийт - 1) / хуудас бүрийн тоо + 1 -->
+      {% set pages = ((total-1)//per)+1 %}
+      {% if pages > 1 %}
+      <div class="pagination">
+        <!-- Өмнөх хуудасны товч -->
+        {% if page > 1 %}
+          <a href="?q={{ q }}&cat={{ cat }}&vol={{ vol }}&page={{ page-1 }}">‹ Өмнөх</a>
+        {% endif %}
+        <!-- Хуудасны дугаарууд: одоогийн хуудасны ойролцоо хуудсуудыг харуулна -->
+        {% for p in range(1, pages+1) %}
+          {% if p == page %}
+            <!-- Одоогийн хуудас — онцлогдсон -->
+            <span class="cur">{{ p }}</span>
+          {% elif p == 1 or p == pages or (p >= page-2 and p <= page+2) %}
+            <a href="?q={{ q }}&cat={{ cat }}&vol={{ vol }}&page={{ p }}">{{ p }}</a>
+          {% elif p == page-3 or p == page+3 %}
+            <!-- Орхигдсон хуудсуудыг "…" тэмдэгээр харуулна -->
+            <span class="dots">…</span>
+          {% endif %}
+        {% endfor %}
+        <!-- Дараах хуудасны товч -->
+        {% if page < pages %}
+          <a href="?q={{ q }}&cat={{ cat }}&vol={{ vol }}&page={{ page+1 }}">Дараах ›</a>
+        {% endif %}
+      </div>
+      {% endif %}
+
+    {% else %}
+    <!-- Үр дүн олдоогүй үед харагдах хэсэг -->
+    <div class="no-results">
+      <div class="nr-icon" style="color:var(--text-light)"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+      <h3 data-i18n="no-results-title">Үр дүн олдсонгүй</h3>
+      <p>
+        {% if q or cat or vol %}
+          <span data-i18n="no-results-sub">Таны хайлтын нөхцөлд тохирсон өгүүлэл олдсонгүй.</span>
+        {% else %}
+          <span data-mn="Одоогоор нийтлэгдсэн өгүүлэл байхгүй байна." data-en="No published articles yet.">Одоогоор нийтлэгдсэн өгүүлэл байхгүй байна.</span>
+        {% endif %}
+      </p>
+      {% if q or cat or vol %}
+      <a href="/archive" class="btn btn-outline" data-i18n="btn-all-articles2">↺ Бүх өгүүлэл харах</a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+  </main>
+
+</div>
+{% endblock %}

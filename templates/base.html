@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="mn" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#0C1E40">
+<title>{% block title %}ҮБХИС.ЦАЦ{% endblock %} — Эрдэм Шинжилгээний Сэтгүүл</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;600;700;800&family=Noto+Serif:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ══════════════════════════════════════════════
+   ӨНГИЙН ХУВЬСАГЧИД
+══════════════════════════════════════════════ */
+:root {
+  --crimson:       #1B3C72;
+  --crimson-dark:  #102242;
+  --crimson-light: #2550A0;
+  --crimson-glow:  rgba(27,60,114,0.12);
+
+  --gold:          #4E90D4;
+  --gold-light:    #82BAF0;
+  --gold-pale:     #E8F2FC;
+  --gold-dim:      rgba(78,144,212,0.2);
+
+  --bg:            #F2F7FC;
+  --bg-card:       #FFFFFF;
+  --bg-soft:       #E2EDF8;
+
+  --text:          #1C1C1E;
+  --text-muted:    #636366;
+  --text-light:    #9A9A9E;
+
+  --border:        #C8DAF0;
+  --border-soft:   #D8E8F8;
+
+  --shadow-sm:     0 2px 8px rgba(0,0,0,0.06);
+  --shadow:        0 4px 20px rgba(0,0,0,0.08);
+  --shadow-lg:     0 8px 40px rgba(0,0,0,0.12);
+  --shadow-xl:     0 20px 60px rgba(0,0,0,0.16);
+
+  --r:   10px;
+  --rl:  16px;
+  --rxl: 24px;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; background: #0C1E40; overflow-x: hidden; }
+
+body {
+  font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s, color 0.25s;
+}
+
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+
+/* ══ HEADER ══ */
+#hdr {
+  background: linear-gradient(135deg, #0C1E40 0%, var(--crimson) 40%, #1E3D7A 100%);
+  border-bottom: 3px solid rgba(255,255,255,0.18);
+  position: sticky; top: 0; z-index: 900;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.25);
+}
+.htop {
+  display: flex; align-items: center; gap: 16px;
+  padding: 14px 64px; max-width: 1280px; margin: 0 auto;
+}
+.logo-link { display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit; flex-shrink: 0; }
+.logo-img {
+  width: 56px; height: 56px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.4); object-fit: cover; flex-shrink: 0;
+  background: var(--crimson-dark); box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+  transition: transform .3s, box-shadow .3s;
+}
+.logo-link:hover .logo-img { transform: scale(1.05); box-shadow: 0 6px 20px rgba(0,0,0,0.4); }
+.logo-text-fallback {
+  width: 56px; height: 56px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.4); background: var(--crimson-dark);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--gold); font-size: 11px; font-weight: 700;
+  text-align: center; line-height: 1.2; flex-shrink: 0;
+}
+.site-name { line-height: 1 }
+.site-name h1 {
+  font-family: 'Noto Serif', 'Noto Sans', Georgia, serif;
+  font-size: 22px; font-weight: 700; color: white;
+  letter-spacing: .5px; margin-bottom: 3px;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+.site-name p { font-size: 11px; color: rgba(255,255,255,0.72); font-style: italic; margin-bottom: 4px; }
+.issn {
+  background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
+  padding: 2px 10px; border-radius: 20px;
+  font-size: 10px; color: rgba(255,255,255,0.78);
+  display: inline-block; letter-spacing: .3px;
+}
+.hactions { position: relative; margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.lang-btn {
+  background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3);
+  color: white; padding: 0 16px; height: 36px; border-radius: 18px; cursor: pointer;
+  font-size: 12px; font-weight: 500; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif;
+  transition: .2s; letter-spacing: .5px; display: inline-flex; align-items: center;
+}
+.lang-btn:hover { background: rgba(255,255,255,0.22); }
+
+/* ══ DARK MODE BUTTON ══ */
+.dark-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: rgba(78,144,212,0.22);
+  border: 1px solid rgba(78,144,212,0.55);
+  color: #82BAF0;
+  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.35s cubic-bezier(.34,1.56,.64,1);
+  line-height: 1;
+}
+.dark-btn:hover {
+  background: rgba(78,144,212,0.38);
+  border-color: #4E90D4;
+  color: #C0DEFF;
+  transform: rotate(20deg) scale(1.1);
+}
+.dark-btn:active { transform: scale(0.95); }
+
+.notif-bell {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 12px;
+  background: rgba(78,144,212,0.22); border: 1px solid rgba(78,144,212,0.55);
+  color: #82BAF0; cursor: pointer; transition: .2s; position: relative;
+}
+.notif-bell:hover { background: rgba(78,144,212,0.38); border-color: #4E90D4; color: #C0DEFF; transform: translateY(-1px); }
+.notif-bell.disabled { cursor: not-allowed; opacity: .4; }
+.notif-count {
+  position: absolute; top: -5px; right: -5px;
+  background: #FF3B30; color: white; border-radius: 50%;
+  width: 18px; height: 18px; display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; border: 2px solid var(--crimson);
+}
+.notif-menu {
+  position: absolute; right: 0; top: 54px; width: 360px; background: white;
+  border: 1px solid var(--border-soft); border-radius: 20px;
+  box-shadow: var(--shadow-xl); overflow: hidden; display: none; z-index: 1100;
+  animation: dropIn .2s ease;
+  transition: background-color 0.25s, border-color 0.25s;
+}
+.notif-menu.show { display: block; }
+@keyframes dropIn { from { opacity:0; transform:translateY(-8px) } to { opacity:1; transform:translateY(0) } }
+.notif-menu .nm-head {
+  background: linear-gradient(135deg, var(--crimson-dark), var(--crimson)); padding: 16px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.notif-menu .nm-head span { color: white; font-weight: 600; font-size: 14px; }
+.nm-close { background: none; border: none; color: rgba(255,255,255,.8); font-size: 20px; cursor: pointer; line-height: 1; }
+.nm-close:hover { color: white; }
+.notif-list { max-height: 340px; overflow-y: auto; }
+.notif-list::-webkit-scrollbar { width: 4px; }
+.notif-list::-webkit-scrollbar-track { background: #f0f0f0; }
+.notif-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+.notif-item { display: block; padding: 14px 20px; border-bottom: 1px solid var(--border-soft); color: var(--text); transition: background .15s, color .15s; }
+.notif-item:hover { background: var(--bg); }
+.notif-item.unread { background: rgba(27,60,114,0.04); border-left: 3px solid var(--crimson); }
+.notif-item .ni-msg { font-size: 13px; font-weight: 500; margin-bottom: 4px; line-height: 1.4; }
+.notif-item .ni-time { font-size: 11px; color: var(--text-light); }
+.notif-empty { padding: 24px 20px; text-align: center; font-size: 13px; color: var(--text-muted); }
+.btn-login {
+  background: linear-gradient(135deg, var(--crimson-light), var(--gold));
+  color: white; padding: 8px 20px; border-radius: 20px;
+  border: none; cursor: pointer; font-size: 13px; font-weight: 600;
+  font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif;
+  transition: .2s; box-shadow: 0 2px 12px rgba(78,144,212,0.35);
+}
+.btn-login:hover { filter: brightness(1.05); transform: translateY(-1px); }
+.user-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25);
+  color: white; padding: 0 12px 0 4px; height: 36px;
+  border-radius: 18px; font-size: 13px; transition: .2s; font-weight: 500;
+}
+.user-chip:hover { background: rgba(255,255,255,0.22); }
+.ava {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--crimson-light), var(--gold));
+  color: white; display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; flex-shrink: 0;
+}
+.btn-logout {
+  background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.25);
+  color: rgba(255,255,255,0.85); padding: 0 16px; height: 36px; border-radius: 18px;
+  font-size: 12px; font-weight: 500; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif;
+  transition: .2s; cursor: pointer; display: inline-flex; align-items: center;
+}
+.btn-logout:hover { background: rgba(255,255,255,0.2); color: white; }
+
+/* ══ NAV ══ */
+nav {
+  background: rgba(0,0,0,0.2);
+  display: flex; justify-content: center; align-items: center;
+  overflow-x: auto; gap: 0; max-width: 100%;
+}
+nav::-webkit-scrollbar { display: none; }
+nav > div { display: flex; max-width: 1280px; width: 100%; justify-content: center; padding: 0 64px; }
+nav a {
+  color: rgba(255,255,255,0.78); padding: 11px 18px;
+  font-size: 13px; font-weight: 500; white-space: nowrap;
+  border-bottom: 2px solid transparent; transition: .2s; letter-spacing: .2px; position: relative;
+}
+nav a::after {
+  content: ''; position: absolute; bottom: -1px; left: 50%; right: 50%;
+  height: 2px; background: rgba(255,255,255,0.85); transition: .2s;
+}
+nav a:hover { color: white; }
+nav a:hover::after, nav a.active::after { left: 0; right: 0; }
+nav a.active { color: white; font-weight: 600; }
+.nav-submit { color: #A8D4FF !important; font-weight: 600 !important; }
+
+/* ══ FLASH ══ */
+.flashes { margin: 16px 0 0; padding: 0 64px; }
+.flash {
+  padding: 12px 18px; border-radius: var(--rl); font-size: 14px; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 8px; animation: slideIn .3s ease;
+  transition: background-color 0.25s, border-color 0.25s, color 0.25s;
+}
+@keyframes slideIn { from { opacity:0; transform:translateY(-6px) } to { opacity:1; transform:translateY(0) } }
+.flash.success { background: #EEF8EE; border: 1px solid #B8E0B8; color: #1D5C1D; }
+.flash.error   { background: #FEE8E8; border: 1px solid #F5B5B5; color: #8B1A1A; }
+
+/* ══ BUTTONS ══ */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 10px 24px; border-radius: 22px; font-size: 14px;
+  cursor: pointer; border: none; font-weight: 600; transition: .2s;
+  font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; letter-spacing: .2px;
+}
+.btn:active { transform: scale(0.98); }
+.btn-red {
+  background: linear-gradient(135deg, var(--crimson), var(--crimson-light));
+  color: white; box-shadow: 0 3px 14px rgba(27,60,114,0.3);
+}
+.btn-red:hover { filter: brightness(1.08); box-shadow: 0 5px 20px rgba(27,60,114,0.4); transform: translateY(-1px); }
+.btn-gold {
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  color: white; box-shadow: 0 3px 14px rgba(78,144,212,0.3);
+}
+.btn-gold:hover { filter: brightness(1.05); box-shadow: 0 5px 20px rgba(78,144,212,0.4); transform: translateY(-1px); }
+.btn-outline {
+  background: white; color: var(--text); border: 1.5px solid var(--border); box-shadow: var(--shadow-sm);
+  transition: background-color 0.25s, border-color 0.25s, color 0.25s;
+}
+.btn-outline:hover { border-color: var(--crimson); color: var(--crimson); background: var(--crimson-glow); }
+.btn-sm { padding: 6px 16px; font-size: 12px; border-radius: 14px; }
+.btn-xs { padding: 4px 12px; font-size: 11px; border-radius: 10px; }
+
+/* ══ BADGES ══ */
+.badge { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 600; display: inline-block; letter-spacing: .2px; }
+.b-red   { background: rgba(27,60,114,0.1);  color: var(--crimson); }
+.b-gold  { background: var(--gold-pale);      color: #1A4A90; }
+.b-blue  { background: rgba(59,79,193,0.1);   color: #3B4FC1; }
+.b-green { background: rgba(45,106,45,0.1);   color: #1D5C1D; }
+.b-gray  { background: rgba(0,0,0,0.06);      color: var(--text-muted); }
+
+/* ══ STATUS ══ */
+.status-published { color: #1D5C1D; background: rgba(45,106,45,0.1);  padding: 3px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.status-pending   { color: #1A4A90; background: var(--gold-pale);      padding: 3px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.status-reviewed  { color: #1A4F8B; background: rgba(26,79,139,0.1);   padding: 3px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.status-rejected  { color: #8B1A1A; background: rgba(27,60,114,0.1);   padding: 3px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+
+/* ══ CARDS ══ */
+.card { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: var(--rl); padding: 24px; box-shadow: var(--shadow-sm); transition: background-color 0.25s, border-color 0.25s; }
+.section-title {
+  font-family: 'Noto Serif', 'Noto Sans', Georgia, serif;
+  font-size: 18px; font-weight: 700; color: var(--crimson);
+  border-bottom: 2px solid var(--gold); padding-bottom: 8px; margin-bottom: 20px; letter-spacing: .2px;
+  border-image: linear-gradient(90deg, var(--gold), transparent) 1;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-title svg { flex-shrink: 0; }
+
+/* ══ FORMS ══ */
+.form-group { margin-bottom: 16px; }
+.form-group label {
+  display: block; font-size: 11px; font-weight: 700; margin-bottom: 6px;
+  color: var(--text-muted); text-transform: uppercase; letter-spacing: .7px;
+}
+.form-control {
+  width: 100%; border: 1.5px solid var(--border); border-radius: var(--r);
+  padding: 10px 14px; font-size: 14px; color: var(--text); background: white;
+  transition: border-color .2s, box-shadow .2s, background-color 0.25s, color 0.25s; outline: none; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif;
+}
+.form-control:focus { border-color: var(--crimson); box-shadow: 0 0 0 3px rgba(27,60,114,0.08); }
+.form-control::placeholder { color: var(--text-light); }
+textarea.form-control { resize: vertical; min-height: 100px; }
+
+/* ══ OVERLAY / MODAL ══ */
+.overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+  z-index: 1000; align-items: center; justify-content: center;
+}
+.overlay.show { display: flex; animation: fadeIn .2s ease; }
+@keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
+.modal {
+  background: white; border-radius: var(--rxl); width: 92%; max-width: 440px;
+  overflow: hidden; box-shadow: var(--shadow-xl); animation: scaleIn .25s ease;
+  transition: background-color 0.25s;
+}
+@keyframes scaleIn { from { opacity:0; transform:scale(.95) } to { opacity:1; transform:scale(1) } }
+.modal-h {
+  background: linear-gradient(135deg, var(--crimson-dark), var(--crimson));
+  color: white; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between;
+}
+.modal-h h3 { font-family: 'Noto Serif', 'Noto Sans', Georgia, serif; font-size: 17px; color: #A8D4FF; font-weight: 700; }
+.modal-close {
+  background: rgba(255,255,255,0.15); border: none; color: white; font-size: 18px; cursor: pointer;
+  width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; transition: .2s;
+}
+.modal-close:hover { background: rgba(255,255,255,0.25); }
+.modal-b { padding: 28px; transition: background-color 0.25s; }
+.tab-row {
+  display: flex; margin-bottom: 22px;
+  border-bottom: 2px solid var(--border-soft);
+  transition: border-color 0.25s;
+}
+.tab-btn {
+  flex: 1; padding: 10px 4px 11px; background: transparent;
+  border: none; border-bottom: 2px solid transparent; margin-bottom: -2px;
+  cursor: pointer; font-size: 11px;
+  transition: color .18s, border-color .18s, background .18s;
+  color: var(--text-muted); font-weight: 600;
+  font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+}
+.tab-btn span { white-space: nowrap; }
+.tab-btn svg { transition: opacity .18s; opacity: .55; }
+.tab-btn:not(.active):hover { color: var(--text); background: rgba(27,60,114,0.03); border-radius: 6px 6px 0 0; }
+.tab-btn:not(.active):hover svg { opacity: .8; }
+.tab-btn.active { color: var(--crimson); border-bottom-color: var(--crimson); font-weight: 700; }
+.tab-btn.active svg { opacity: 1; }
+.form-submit {
+  width: 100%; background: linear-gradient(135deg, var(--crimson), var(--crimson-light));
+  color: white; border: none; padding: 13px; border-radius: 22px; font-size: 14px;
+  font-weight: 700; cursor: pointer; transition: .2s; margin-top: 6px;
+  font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif;
+  box-shadow: 0 4px 16px rgba(27,60,114,0.3); letter-spacing: .3px;
+}
+.form-submit:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 6px 22px rgba(27,60,114,0.4); }
+.form-link { text-align: center; font-size: 13px; color: var(--text-muted); margin-top: 12px; }
+.form-link a { color: var(--crimson); font-weight: 600; cursor: pointer; }
+.form-link a:hover { text-decoration: underline; }
+.back-btn {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 8px 20px;
+  border: 1.5px solid var(--border); border-radius: 20px; background: transparent;
+  color: var(--text-muted); font-size: 13px; font-weight: 500; cursor: pointer; transition: .2s;
+  font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; text-decoration: none;
+}
+.back-btn:hover { border-color: var(--crimson); color: var(--crimson); background: var(--crimson-glow); }
+.back-btn::before { content: '←'; font-size: 14px; transition: transform .2s; }
+.back-btn:hover::before { transform: translateX(-3px); }
+.alert { padding: 10px 14px; border-radius: var(--r); font-size: 13px; margin-bottom: 14px; }
+.alert-err { background: #FEE8E8; border: 1px solid #F5C0C0; color: #8B1A1A; }
+.alert-ok  { background: #EEF8EE; border: 1px solid #B8E0B8; color: #1D5C1D; }
+
+/* ══ FOOTER ══ */
+footer {
+  background: linear-gradient(180deg, #0C1E3E 0%, var(--crimson-dark) 100%);
+  color: white; padding: 48px 64px 28px; margin-top: 60px; position: relative; overflow: hidden;
+}
+footer::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.1), rgba(255,255,255,0.4), rgba(255,255,255,0.1));
+}
+.fgrid { display: grid; grid-template-columns: 2fr 1fr 1fr 1.5fr; gap: 32px; max-width: 1200px; margin: 0 auto; }
+.fbrand h3 { font-family: 'Noto Serif', 'Noto Sans', Georgia, serif; font-size: 20px; color: #A8D4FF; margin-bottom: 10px; font-weight: 700; }
+.fbrand p { font-size: 13px; color: rgba(255,255,255,0.65); line-height: 1.75; }
+.f-divider { width: 40px; height: 2px; background: var(--gold); margin: 14px 0; border-radius: 2px; }
+.fcol h4 { font-size: 11px; font-weight: 700; color: #82BAF0; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 1.2px; }
+.fcol ul { list-style: none; }
+.fcol ul li { padding: 4px 0; }
+.fcol ul li a { font-size: 13px; color: rgba(255,255,255,0.62); transition: .2s; display: inline-flex; align-items: center; gap: 6px; }
+.fcol ul li a:hover { color: white; padding-left: 4px; }
+.fbot { border-top: 1px solid rgba(255,255,255,0.1); margin-top: 32px; padding-top: 20px; text-align: center; font-size: 12px; color: rgba(255,255,255,0.38); max-width: 1200px; margin-left: auto; margin-right: auto; }
+
+/* ══ USER DROPDOWN ══ */
+.user-menu {
+  position: absolute; right: 0; top: 50px; width: 230px;
+  background: white; border: 1px solid var(--border-soft);
+  border-radius: 16px; box-shadow: var(--shadow-xl);
+  overflow: hidden; display: none; z-index: 1100;
+  animation: dropIn .2s ease;
+}
+.user-menu.show { display: block; }
+.um-head {
+  background: linear-gradient(135deg, var(--crimson-dark), var(--crimson));
+  padding: 14px 16px; display: flex; align-items: center; gap: 10px;
+}
+.um-head-info .um-name { color: white; font-weight: 700; font-size: 13px; line-height: 1.3; }
+.um-head-info .um-role { color: rgba(255,255,255,0.72); font-size: 11px; margin-top: 2px; }
+.um-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px; color: var(--text); font-size: 13px; font-weight: 500;
+  border-bottom: 1px solid var(--border-soft); transition: background .15s;
+  text-decoration: none; cursor: pointer; width: 100%; background: none;
+  border-left: none; border-right: none; border-top: none;
+  font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; text-align: left;
+}
+.um-item:last-child { border-bottom: none; }
+.um-item:hover { background: var(--bg); }
+.um-item svg { flex-shrink: 0; color: var(--text-muted); }
+.um-item:hover svg { color: var(--crimson); }
+.um-item.danger { color: #C62828; }
+.um-item.danger svg { color: #C62828; }
+.um-item.danger:hover { background: #FEE8E8; }
+body.dark .user-menu { background: #112035; border-color: #1D3450; }
+body.dark .um-item { color: #D6E8F5; border-color: #1D3450; }
+body.dark .um-item:hover { background: #162B42; }
+body.dark .um-item svg { color: #7A9DB8; }
+body.dark .um-item:hover svg { color: #82BAF0; }
+body.dark .um-item.danger { color: #E05555; }
+body.dark .um-item.danger svg { color: #E05555; }
+body.dark .um-item.danger:hover { background: rgba(139,26,26,0.2); }
+
+/* ══ TOAST ══ */
+#toast {
+  position: fixed; bottom: 28px; right: 28px;
+  background: linear-gradient(135deg, var(--crimson), var(--crimson-light));
+  color: white; padding: 13px 22px; border-radius: var(--rl); z-index: 9999;
+  font-size: 13px; font-weight: 500;
+  transform: translateY(80px); opacity: 0;
+  transition: .35s cubic-bezier(.34,1.56,.64,1);
+  box-shadow: 0 8px 28px rgba(27,60,114,0.4);
+  display: flex; align-items: center; gap: 8px;
+}
+#toast.show { transform: translateY(0); opacity: 1; }
+
+.sse-toast {
+  position: fixed; bottom: 90px; right: 28px; z-index: 9998;
+  padding: 13px 18px; border-radius: var(--rl); font-size: 13px; font-weight: 500;
+  background: #1B3C72; color: #fff;
+  box-shadow: 0 6px 20px rgba(27,60,114,0.35);
+  transform: translateX(120%); opacity: 0;
+  transition: transform .35s cubic-bezier(.34,1.56,.64,1), opacity .35s;
+  max-width: 320px; pointer-events: none;
+}
+.sse-toast.show { transform: none; opacity: 1; }
+.sse-toast-success { background: #1B5E20; }
+.sse-toast-error   { background: #7B1A1A; }
+body.dark .sse-toast { background: #2A4A7F; }
+
+/* ══ HAMBURGER ══ */
+.hamburger {
+  display: none; background: rgba(255,255,255,0.12); border: 1.5px solid rgba(255,255,255,0.25);
+  color: white; width: 36px; height: 36px; border-radius: 10px; font-size: 19px; line-height: 1;
+  cursor: pointer; align-items: center; justify-content: center; transition: .2s; flex-shrink: 0;
+}
+.hamburger:hover { background: rgba(255,255,255,0.22); }
+
+/* ══════════════════════════════════════════════
+   DARK MODE
+══════════════════════════════════════════════ */
+body.dark {
+  --bg:          #0B1829;
+  --bg-card:     #112035;
+  --bg-soft:     #162B42;
+  --text:        #EDF5FF;
+  --text-muted:  #9DC0DB;
+  --text-light:  #6A9ABF;
+  --border:      #1D3450;
+  --border-soft: #172B42;
+  --shadow-sm:   0 2px 8px rgba(0,0,0,0.35);
+  --shadow:      0 4px 20px rgba(0,0,0,0.45);
+  --shadow-lg:   0 8px 40px rgba(0,0,0,0.55);
+  --shadow-xl:   0 20px 60px rgba(0,0,0,0.65);
+  background: #0B1829;
+  color: #EDF5FF;
+}
+
+/* Dark: Cards and panels */
+body.dark .art-card,
+body.dark .scard,
+body.dark .results-bar,
+body.dark .no-results,
+body.dark .info-card,
+body.dark .g-section,
+body.dark .art-header,
+body.dark .art-body,
+body.dark .art-info {
+  background: #112035;
+  border-color: #1D3450;
+}
+
+/* Dark: Modal */
+body.dark .modal { background: #112035; }
+body.dark .modal-b { background: #112035; }
+body.dark .tab-row { border-bottom-color: #1D3450; }
+body.dark .tab-btn:not(.active):hover { background: rgba(78,144,212,0.06); }
+body.dark .tab-btn.active { color: var(--gold-light); border-bottom-color: var(--gold-light); }
+
+/* Dark: Notification menu */
+body.dark .notif-menu { background: #112035; border-color: #1D3450; }
+body.dark .notif-item { color: #D6E8F5; border-color: #1D3450; }
+body.dark .notif-item:hover { background: #162B42; }
+body.dark .notif-item.unread { background: rgba(27,60,114,0.2); border-left-color: #4E90D4; }
+body.dark .notif-list::-webkit-scrollbar-track { background: #162B42; }
+body.dark .notif-empty { color: #7A9DB8; }
+
+/* Dark: Nav */
+body.dark nav { background: rgba(0,0,0,0.35); }
+
+/* Dark: Forms */
+body.dark .form-control {
+  background: #162B42;
+  border-color: #1D3450;
+  color: #D6E8F5;
+}
+body.dark .form-control::placeholder { color: #4D7A9A; }
+body.dark .form-control:focus { border-color: #4E90D4; box-shadow: 0 0 0 3px rgba(78,144,212,0.12); }
+
+/* Dark: Filter panel */
+body.dark .filter-panel { background: #112035; border-color: #1D3450; }
+body.dark .fp-head { background: linear-gradient(135deg, #162B42, #112035); }
+body.dark .fp-search { background: #162B42; border-color: #1D3450; }
+body.dark .fp-search input { color: #D6E8F5; }
+body.dark .fp-search:focus-within { border-color: #4E90D4; background: #112035; }
+body.dark .fp-select {
+  background: #162B42;
+  border-color: #1D3450;
+  color: #D6E8F5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%237A9DB8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+body.dark .fp-select:focus { border-color: #4E90D4; background-color: #112035; }
+body.dark .fp-stats { background: #162B42; }
+body.dark .af-chip { background: rgba(78,144,212,0.15); border-color: rgba(78,144,212,0.25); color: #82BAF0; }
+body.dark .af-chip a { color: #82BAF0; }
+
+/* Dark: Quick nav (for-authors) */
+body.dark .quick-nav { background: #112035; border-color: #1D3450; }
+body.dark .qn-btn { color: #7A9DB8; }
+body.dark .qn-btn:hover, body.dark .qn-btn.active { color: #82BAF0; border-bottom-color: #82BAF0; }
+
+/* Dark: Buttons */
+body.dark .btn-outline {
+  background: #112035;
+  border-color: #1D3450;
+  color: #7A9DB8;
+}
+body.dark .btn-outline:hover {
+  border-color: #4E90D4;
+  color: #82BAF0;
+  background: rgba(78,144,212,0.1);
+}
+
+/* Dark: Pagination */
+body.dark .pagination a,
+body.dark .pagination span {
+  background: #112035;
+  border-color: #1D3450;
+  color: #7A9DB8;
+}
+body.dark .pagination a:hover { border-color: #4E90D4; color: #82BAF0; }
+body.dark .pagination .cur { background: linear-gradient(135deg, var(--crimson), var(--crimson-light)); color: white; border-color: transparent; }
+
+/* Dark: Flash messages */
+body.dark .flash.success { background: rgba(29,92,29,0.28); border-color: rgba(60,130,60,0.45); color: #7BC47B; }
+body.dark .flash.error   { background: rgba(139,26,26,0.28); border-color: rgba(180,70,70,0.45); color: #F09090; }
+body.dark .alert-err     { background: rgba(139,26,26,0.28); border-color: rgba(180,70,70,0.45); color: #F09090; }
+body.dark .alert-ok      { background: rgba(29,92,29,0.28); border-color: rgba(60,130,60,0.45); color: #7BC47B; }
+
+/* Dark: Back button */
+body.dark .back-btn { background: transparent; border-color: #1D3450; color: #7A9DB8; }
+body.dark .back-btn:hover { border-color: #4E90D4; color: #82BAF0; background: rgba(78,144,212,0.08); }
+
+/* Dark: section-title */
+body.dark .section-title { color: #82BAF0; }
+
+/* Dark: About/For-authors specific */
+body.dark .scope-item { background: #162B42; }
+body.dark .struct-item { border-color: #1D3450; }
+body.dark .ethics-item { border-color: #1D3450; }
+body.dark .req-table tr:nth-child(even) td { background: #162B42; }
+body.dark .req-table td { border-color: #1D3450; color: #7A9DB8; }
+body.dark .req-table th { background: var(--crimson); }
+body.dark .warn-box { background: rgba(26,74,144,0.2); border-color: #4E90D4; color: #82BAF0; }
+body.dark .warn-box strong { color: #A8D4FF; }
+body.dark .gs-head { background: linear-gradient(135deg, #162B42, #112035); }
+body.dark .timeline::before { background: linear-gradient(180deg, var(--crimson), #4E90D4); }
+body.dark .tl-dot { border-color: #112035; }
+body.dark .issue-list li { border-color: #1D3450; }
+body.dark .steps-row { background: #112035; border-color: #1D3450; }
+body.dark .step-item { border-color: #1D3450; }
+body.dark .si-title { color: #EDF5FF; }
+body.dark .si-desc { color: #9DC0DB; }
+
+/* Dark: Article specific */
+body.dark .breadcrumb { color: #7A9DB8; }
+body.dark .abstract-box { background: rgba(26,74,144,0.15); border-color: #4E90D4; }
+body.dark .abstract-box h4 { color: #82BAF0; }
+body.dark .kw { background: rgba(78,144,212,0.15); color: #82BAF0; border-color: rgba(78,144,212,0.25); }
+body.dark .sec-row { background: #162B42; border-color: #1D3450; }
+body.dark .pdf-cta { background: rgba(26,74,144,0.12); border-color: #1D3450; }
+body.dark .info-grid .lbl { color: #7A9DB8; border-color: #1D3450; }
+body.dark .info-grid .val { border-color: #1D3450; }
+body.dark .cite-box { background: #162B42; border-color: #1D3450; color: #D6E8F5; }
+
+/* Dark: hero search */
+body.dark .search-inner { background: rgba(11,24,41,0.85); }
+body.dark .search-inner input { color: #D6E8F5; background: transparent; }
+body.dark .search-inner input::placeholder { color: #4D7A9A; }
+
+/* Dark: badges */
+body.dark .b-gold { background: rgba(78,144,212,0.18); color: #82BAF0; }
+body.dark .b-blue { background: rgba(59,79,193,0.18); color: #8899DD; }
+
+/* Dark: Author confirm box (hardcoded light blue in register form) */
+body.dark .modal-b [style*="background:#EBF4FF"] {
+  background: rgba(78,144,212,0.12) !important;
+  border-color: rgba(78,144,212,0.3) !important;
+}
+body.dark .modal-b [style*="background:#EBF4FF"] span { color: #82BAF0 !important; }
+
+/* Dark: Bright text — headings and key labels */
+body.dark h1, body.dark h2, body.dark h3 { color: #F2F8FF; }
+body.dark .art-card .art-ttl,
+body.dark .art-card .art-title { color: #EDF5FF; }
+body.dark .art-card .art-title a { color: #82BAF0; }
+body.dark .pane-title { color: #EDF5FF; }
+body.dark .info-grid .val { color: #EDF5FF; }
+body.dark .form-card-head-title { color: #EDF5FF; }
+body.dark .form-group label { color: #9DC0DB; }
+body.dark .act-item .ai-name { color: #EDF5FF; }
+body.dark .usr-name { color: #EDF5FF; }
+body.dark .prof-stat-row .v { color: #EDF5FF; }
+
+/* ══ RESPONSIVE ══ */
+@media(max-width: 900px) {
+  .htop { padding: 12px 20px; }
+  nav > div { padding: 0 20px; }
+  .flashes { padding: 0 20px; }
+  .fgrid { grid-template-columns: 1fr 1fr; }
+  footer { padding: 36px 20px 20px; }
+}
+/* ══ MOBILE NAV CONTROLS BAR ══ */
+.mob-bar {
+  display: none;
+  padding: 12px 20px 14px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  gap: 10px; align-items: center;
+  background: rgba(0,0,0,0.15);
+}
+.mob-bar .lang-btn-mob {
+  background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.28);
+  color: white; padding: 0 18px; height: 36px; border-radius: 18px; cursor: pointer;
+  font-size: 13px; font-weight: 600; font-family: 'Noto Sans','Segoe UI',Arial,sans-serif;
+  transition: .2s; letter-spacing: .5px; display: inline-flex; align-items: center;
+}
+.mob-bar .lang-btn-mob:hover { background: rgba(255,255,255,0.22); }
+.mob-bar .dark-btn-mob {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(78,144,212,0.22); border: 1px solid rgba(78,144,212,0.55);
+  color: #82BAF0; cursor: pointer; display: inline-flex;
+  align-items: center; justify-content: center; transition: .2s;
+}
+.mob-bar .dark-btn-mob:hover { background: rgba(78,144,212,0.38); }
+
+@media(max-width: 768px) {
+  .site-name p { display: none; }
+  .issn { display: none; }
+  .lang-btn { display: none; }
+  /* dark-btn зориудаар харуулна — header-т үлдэнэ */
+  .hamburger { display: inline-flex; }
+  /* Profile chip → circular button on mobile */
+  .user-chip { width: 36px; height: 36px; border-radius: 50%; padding: 0 !important; justify-content: center; }
+  .user-chip > span, .user-chip .badge { display: none; }
+  .user-chip .ava { width: 28px; height: 28px; font-size: 10px; }
+  nav { display: none; border-top: 1px solid rgba(255,255,255,0.1); }
+  nav.mob-open { display: flex; animation: navSlide .2s ease; }
+  @keyframes navSlide { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+  nav > div { flex-direction: column; padding: 4px 0; width: 100%; justify-content: flex-start; }
+  nav a { padding: 13px 24px; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 14px; }
+  nav a::after { display: none; }
+  nav a.active { background: rgba(255,255,255,0.1); }
+  .mob-bar { display: flex; }
+  /* Мэдэгдэл + хэрэглэгчийн дропдаун — дэлгэцийн доогуур fixed байрлал */
+  .notif-menu {
+    position: fixed; left: 8px; right: 8px; top: 80px;
+    width: auto; max-width: none; border-radius: 16px;
+    max-height: calc(100vh - 92px); overflow: hidden;
+  }
+  .notif-list { max-height: calc(100vh - 200px); overflow-y: auto; }
+  .notif-item { padding: 14px 18px !important; }
+  .notif-item .ni-msg { font-size: 14px; }
+  .user-menu {
+    position: fixed; left: 8px; right: 8px; top: 80px;
+    width: auto; border-radius: 16px;
+  }
+  .um-item { padding: 15px 18px; font-size: 14px; }
+  .um-head { padding: 16px 18px; }
+  .modal { width: 94%; max-width: 460px; max-height: 90vh; overflow-y: auto; }
+  .modal-b { padding: 20px 18px 32px; }
+  .modal-h { padding: 16px 20px; }
+  .modal-h h3 { font-size: 15px; }
+}
+@media(max-width: 480px) {
+  .htop { padding: 10px 14px; gap: 6px; }
+  .logo-img, .logo-text-fallback { width: 38px; height: 38px; }
+  .site-name h1 { font-size: 13px; }
+  .dark-btn { width: 32px; height: 32px; }
+  .notif-bell { width: 32px; height: 32px; border-radius: 10px; }
+  .hactions { gap: 5px; }
+  .btn-login { padding: 7px 12px; font-size: 12px; }
+  .user-chip { width: 32px; height: 32px; }
+  .user-chip .ava { width: 26px; height: 26px; font-size: 9px; }
+  .ava { width: 24px; height: 24px; font-size: 9px; }
+  .fgrid { grid-template-columns: 1fr; }
+  footer { padding: 28px 16px 16px; }
+  .flashes { padding: 0 14px; margin-top: 10px; }
+  .flash { font-size: 13px; padding: 10px 14px; }
+  .btn { padding: 9px 18px; font-size: 13px; }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  /* Жижиг утасны дропдаунууд — header нь бага тул top утгыг багасгана */
+  .notif-menu, .user-menu { top: 62px; left: 6px; right: 6px; }
+  .notif-list { max-height: calc(100vh - 180px); }
+}
+@media(max-width: 600px) {
+  .fgrid { grid-template-columns: 1fr; }
+  .modal-b { padding-bottom: 28px; }
+  .tab-btn { padding: 8px 2px 9px; font-size: 10px; gap: 4px; }
+  .tab-btn svg { width: 13px; height: 13px; }
+}
+</style>
+{% block head %}{% endblock %}
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<div id="hdr">
+  <div class="htop">
+    <a href="/" class="logo-link">
+      <img src="/static/logo.png" class="logo-img" alt="ҮБХИС"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="logo-text-fallback" style="display:none">ҮБХИС</div>
+      <div class="site-name">
+        <h1>ҮБХИС.ЦАЦ</h1>
+        <p data-mn="Монгол Улсын Үндэсний батлан хамгаалахын их сургууль" data-en="National Defense University of Mongolia">Монгол Улсын Үндэсний батлан хамгаалахын их сургууль</p>
+        <span class="issn">ISSN 2313-8076 &nbsp;·&nbsp; 26 <span data-mn="жил" data-en="years">жил</span> &nbsp;·&nbsp; 55 <span data-mn="дугаар" data-en="issues">дугаар</span></span>
+      </div>
+    </a>
+
+    <div class="hactions">
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
+      <button class="dark-btn" id="darkBtn" onclick="toggleDark()" title="Dark mode">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+
+      {% if user %}
+      <button type="button" class="notif-bell" onclick="toggleNotif()" title="Мэдэгдэл">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        {% if unread_count > 0 %}
+        <span class="notif-count">{{ unread_count }}</span>
+        {% endif %}
+      </button>
+      {% else %}
+      <span class="notif-bell disabled" title="Нэвтрэх шаардлагатай">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </span>
+      {% endif %}
+
+      {% if user %}
+        <div style="position:relative">
+          <button type="button" class="user-chip" id="userChip" onclick="toggleUserMenu()">
+            {% if user.profile_pic %}
+            <img class="ava" src="/static/uploads/{{ user.profile_pic }}" alt=""
+                 style="width:28px;height:28px;border-radius:50%;object-fit:cover;">
+            {% else %}
+            <div class="ava">{{ user.full_name[:2].upper() }}</div>
+            {% endif %}
+            <span>{{ user.full_name.split()[0] }}</span>
+            {% if user.role == 'admin' %}
+            <span class="badge b-gold" style="font-size:10px;padding:2px 7px" data-mn="Админ" data-en="Admin">Админ</span>
+            {% endif %}
+          </button>
+          <div class="user-menu" id="userMenu">
+            <div class="um-head">
+              {% if user.profile_pic %}
+              <img src="/static/uploads/{{ user.profile_pic }}" alt=""
+                   style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;">
+              {% else %}
+              <div class="ava" style="width:36px;height:36px;font-size:14px;font-weight:800;flex-shrink:0">{{ user.full_name[:2].upper() }}</div>
+              {% endif %}
+              <div class="um-head-info">
+                <div class="um-name">{{ user.full_name }}</div>
+                <div class="um-role">{{ {'admin':'Администратор','author':'Зохиогч','reader':'Уншигч'}.get(user.role, user.role) }}</div>
+              </div>
+            </div>
+            <a href="/profile" class="um-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              Профайл үзэх
+            </a>
+            <a href="/profile?edit=1" class="um-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              Мэдээлэл засах
+            </a>
+            {% if user.role == 'admin' %}
+            <a href="/admin" class="um-item" style="color:var(--gold)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              Удирдлагын самбар
+            </a>
+            <div style="height:1px;background:var(--border-soft);margin:4px 0"></div>
+            {% endif %}
+            <a href="/logout" class="um-item danger">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Системээс гарах
+            </a>
+          </div>
+        </div>
+      {% else %}
+        <button class="btn-login" onclick="showLoginModal()" data-mn="Нэвтрэх" data-en="Sign In">Нэвтрэх</button>
+      {% endif %}
+
+      <button class="hamburger" id="hamburgerBtn" onclick="toggleMobileNav()" aria-label="Цэс"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+
+      <!-- Notification menu -->
+      <div class="notif-menu" id="notifMenu">
+        <div class="nm-head">
+          <span data-i18n="notif-head">🔔 Мэдэгдлүүд</span>
+          <button class="nm-close" onclick="toggleNotif()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        </div>
+        <div class="notif-list">
+          {% if notifications %}
+            {% for n in notifications %}
+            <div class="notif-item {% if not n.read %}unread{% endif %}" style="display:flex;align-items:flex-start;gap:6px;padding:12px 16px">
+              <a href="/profile/notifications/read/{{ n.id }}" style="flex:1;text-decoration:none;color:inherit">
+                <div class="ni-msg">{{ n.message }}</div>
+                <div class="ni-time">{{ n.created_at[:16] }}</div>
+              </a>
+              <a href="/profile/notifications/delete/{{ n.id }}"
+                 title="Устгах"
+                 style="color:#CCC;line-height:1;padding:4px 5px;border-radius:6px;transition:.15s;flex-shrink:0;text-decoration:none;display:flex;align-items:center"
+                 onmouseover="this.style.color='#C62828';this.style.background='#FEE8E8'"
+                 onmouseout="this.style.color='#CCC';this.style.background=''"
+                 onclick="return confirm('Устгах уу?')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></a>
+            </div>
+            {% endfor %}
+            <div style="padding:10px 16px;border-top:1px solid var(--border-soft);text-align:right">
+              <a href="/profile/notifications/clear"
+                 onclick="return confirm('Бүх мэдэгдлийг устгах уу?')"
+                 style="font-size:12px;color:var(--crimson-light);font-weight:600;text-decoration:none" data-mn="🗑 Бүгдийг устгах" data-en="🗑 Clear all">🗑 Бүгдийг устгах</a>
+            </div>
+          {% else %}
+            <div class="notif-empty">
+              <div style="font-size:28px;margin-bottom:6px">🔔</div>
+              <span data-i18n="notif-empty">Мэдэгдэл байхгүй байна</span>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav>
+    <div>
+      <a href="/" class="{{ 'active' if request.url.path=='/' }}" data-mn="Нүүр" data-en="Home">Нүүр</a>
+      <a href="/archive" class="{{ 'active' if request.url.path=='/archive' }}" data-mn="Архив / Хайлт" data-en="Archive">Архив / Хайлт</a>
+      <a href="/for-authors" class="{{ 'active' if request.url.path=='/for-authors' }}" data-mn="Зааварчилгаа" data-en="Guidelines">Зааварчилгаа</a>
+      <a href="/about" class="{{ 'active' if request.url.path=='/about' }}" data-mn="Сэтгүүлийн тухай" data-en="About">Сэтгүүлийн тухай</a>
+      {% if user %}
+      <a href="/submit" class="nav-submit" data-mn="✦ Бүтээл илгээх" data-en="✦ Submit">✦ Бүтээл илгээх</a>
+      {% endif %}
+      <!-- Гар утасны хяналтын мөр — hamburger цэсэнд харагдана -->
+      <div class="mob-bar">
+        <button class="lang-btn-mob" id="langBtnMob" onclick="toggleLang()">EN</button>
+        <button class="dark-btn-mob" id="darkBtnMob" onclick="toggleDark()" title="Dark mode">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+</div>
+
+{% if flash_messages %}
+<div class="flashes">
+{% for f in flash_messages %}
+<div class="flash {{ f.category }}">
+  {% if f.category=='success' %}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>{% else %}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>{% endif %}
+  {{ f.message }}
+</div>
+{% endfor %}
+</div>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+<!-- ══ LOGIN MODAL ══ -->
+<div class="overlay" id="loginModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-h">
+      <h3 id="modalTitle" data-i18n="modal-title-login">Системд нэвтрэх</h3>
+      <button class="modal-close" onclick="closeModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-b">
+
+      <!-- Нэвтрэх -->
+      <div id="loginSection">
+        <div id="loginAlert" style="display:none"></div>
+        <div class="form-group">
+          <label>Gmail эсвэл утасны дугаар</label>
+          <input class="form-control" type="text" id="liIdent" placeholder="your@email.com эсвэл 99001122" autocomplete="username" onkeydown="if(event.key==='Enter')document.getElementById('liPass').focus()">
+        </div>
+        <div class="form-group">
+          <label data-i18n="lbl-password">Нууц үг</label>
+          <input class="form-control" type="password" id="liPass" placeholder="••••••••"
+                 autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <button class="form-submit" onclick="doLogin()" data-i18n="btn-login">Нэвтрэх</button>
+        <div class="form-link">
+          <span data-i18n="login-no-acct">Бүртгэлгүй юу?</span> <a onclick="showSection('register')" data-i18n="link-register">Бүртгүүлэх</a>
+          &nbsp;·&nbsp;
+          <a onclick="showSection('forgot')" data-i18n="link-forgot">Нууц үг мартсан</a>
+        </div>
+      </div>
+
+      <!-- Бүртгүүлэх — 1-р алхам: мэдээлэл -->
+      <div id="registerSection" style="display:none">
+        <div id="regAlert" style="display:none"></div>
+
+        <div class="form-group">
+          <label data-i18n="lbl-fullname">Бүтэн нэр</label>
+          <input class="form-control" id="reName" placeholder="Овог Нэр" autocomplete="name">
+        </div>
+
+        <!-- Gmail / Утас сонгогч -->
+        <div style="display:flex;gap:0;margin-bottom:12px;border:1.5px solid var(--border);border-radius:var(--r);overflow:hidden">
+          <button id="reTabEmail" type="button"
+            onclick="switchContactTab('email')"
+            style="flex:1;padding:8px;border:none;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;background:var(--crimson);color:white;transition:.15s;display:flex;align-items:center;justify-content:center;gap:5px">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            Gmail
+          </button>
+          <button id="reTabPhone" type="button"
+            onclick="switchContactTab('phone')"
+            style="flex:1;padding:8px;border:none;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;background:var(--bg);color:var(--text-muted);transition:.15s;display:flex;align-items:center;justify-content:center;gap:5px">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.08 6.08l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            Утас
+          </button>
+        </div>
+        <div class="form-group" id="reEmailWrap">
+          <label>Gmail хаяг</label>
+          <input class="form-control" type="email" id="reEmail" placeholder="your@email.com" autocomplete="email">
+        </div>
+        <div class="form-group" id="rePhoneWrap" style="display:none">
+          <label>Утасны дугаар</label>
+          <input class="form-control" type="tel" id="rePhone" placeholder="99001122" autocomplete="tel" maxlength="12">
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="form-group">
+            <label data-i18n="lbl-password">Нууц үг</label>
+            <input class="form-control" type="password" id="rePass" autocomplete="new-password">
+          </div>
+          <div class="form-group">
+            <label data-i18n="lbl-repeat-pass">Давтах</label>
+            <input class="form-control" type="password" id="rePass2" autocomplete="new-password">
+          </div>
+        </div>
+
+        <div style="background:var(--bg);border:1.5px solid var(--border-soft);border-radius:var(--r);padding:14px;margin-bottom:14px;transition:background-color 0.25s,border-color 0.25s">
+          <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;margin-bottom:0">
+            <input type="checkbox" id="reIsAuthor" onchange="toggleAuthorFields()"
+                   style="width:18px;height:18px;margin-top:1px;accent-color:var(--crimson);flex-shrink:0">
+            <div>
+              <div style="font-size:13px;font-weight:700;color:var(--text)" data-i18n="lbl-author-title">✍ Зохиогчоор бүртгүүлэх</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:2px;line-height:1.5" data-i18n="lbl-author-desc">
+                Бүтээл илгээх, нийтлүүлэх эрх авахыг хүсвэл сонгоно уу
+              </div>
+            </div>
+          </label>
+
+          <div id="authorFields" style="display:none;margin-top:12px;border-top:1px solid var(--border-soft);padding-top:12px">
+            <div class="form-group" style="margin-bottom:10px">
+              <label><span data-i18n="lbl-institution">Байгууллага / Сургууль</span> <span style="color:var(--crimson)">*</span></label>
+              <input class="form-control" id="reInst" placeholder="ҮБХИС, ШУТИС, МУ...">
+            </div>
+            <div style="background:#EBF4FF;border:1px solid rgba(78,144,212,0.3);border-radius:8px;padding:10px 12px">
+              <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;margin:0">
+                <input type="checkbox" id="reConfirm" style="width:15px;height:15px;margin-top:2px;accent-color:var(--crimson);flex-shrink:0">
+                <span style="font-size:12px;color:#1A4A90;line-height:1.55" data-i18n="lbl-author-confirm">
+                  Би дээрх байгууллагын судлаач / багш / оюутан мөн бөгөөд эрдэм шинжилгээний бүтээл нийтлүүлэх зорилгоор бүртгүүлж байна гэдгийг баталгаажуулж байна.
+                </span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <button class="form-submit" onclick="doSendCode()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          Код авах
+        </button>
+        <div style="text-align:center"><a class="back-btn" onclick="showSection('login')"> Буцах</a></div>
+      </div>
+
+      <!-- Бүртгүүлэх — 2-р алхам: код баталгаажуулах -->
+      <div id="verifySection" style="display:none">
+        <div id="verifyAlert" style="display:none"></div>
+        <div style="text-align:center;margin-bottom:20px">
+          <div id="verifyIcon" style="font-size:36px;margin-bottom:10px">✉</div>
+          <p id="verifyInfo" style="font-size:13px;color:var(--text-muted);line-height:1.6;margin-bottom:6px"></p>
+          <p id="verifyTimer" style="font-size:12px;font-weight:600;color:var(--crimson)"></p>
+          <div id="verifyDemoBox" style="display:none;margin-top:10px;padding:10px 16px;background:rgba(78,144,212,0.1);border:1px dashed var(--gold);border-radius:var(--r)">
+            <div style="font-size:10px;color:var(--text-muted);margin-bottom:4px">Туршилтын горим — код:</div>
+            <div id="verifyDemoCode" style="font-size:22px;font-weight:800;letter-spacing:8px;color:var(--crimson);font-family:monospace"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Баталгаажуулах код</label>
+          <input class="form-control" id="verifyCodeInput" type="text" maxlength="6"
+            placeholder="○ ○ ○ ○ ○ ○"
+            style="font-size:22px;text-align:center;letter-spacing:10px;font-family:monospace"
+            onkeydown="if(event.key==='Enter')doVerifyReg()" oninput="this.value=this.value.replace(/\D/g,'')">
+        </div>
+        <button class="form-submit" onclick="doVerifyReg()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px"><polyline points="20 6 9 17 4 12"/></svg>
+          Баталгаажуулах
+        </button>
+        <div style="text-align:center;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:14px">
+          <a onclick="doSendCode(true)" style="cursor:pointer;font-size:12px;color:var(--crimson)">Код дахин авах</a>
+          <span style="color:var(--border)">|</span>
+          <a onclick="showSection('register')" style="cursor:pointer;font-size:12px;color:var(--text-muted)">Буцах</a>
+        </div>
+      </div>
+
+      <!-- Нууц үг сэргээх -->
+      <div id="forgotSection" style="display:none">
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;line-height:1.6" data-i18n="forgot-desc">
+          Бүртгэлтэй имэйл хаягаа оруулна уу.</p>
+        <div class="form-group"><label data-i18n="lbl-email">Имэйл хаяг</label><input class="form-control" type="email" id="forgotEmail" placeholder="your@email.com"></div>
+        <button class="form-submit" onclick="showToast('✓ Холбоос илгээгдлээ');closeModal()" data-i18n="btn-forgot-send">Илгээх</button>
+        <div style="text-align:center"><a class="back-btn" onclick="showSection('login')" data-i18n="btn-back"> Буцах</a></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="fgrid">
+    <div class="fbrand">
+      <h3>ҮБХИС.ЦАЦ</h3>
+      <div class="f-divider"></div>
+      <p data-i18n="footer-desc">Үндэсний Батлан Хамгаалахын Их Сургуулийн эрдэм шинжилгээний сэтгүүл. 1999 оноос хойш улирал тутамдаа хэвлэгдэж байна.</p>
+      <div style="margin-top:14px">
+        <span style="font-size:11px;color:rgba(255,255,255,.35);background:rgba(255,255,255,.08);padding:4px 10px;border-radius:10px">CC BY 4.0 · Creative Commons</span>
+      </div>
+    </div>
+    <div class="fcol">
+      <h4 data-i18n="footer-nav">Навигац</h4>
+      <ul>
+        <li><a href="/" data-mn="→ Нүүр хуудас" data-en="→ Home">→ Нүүр хуудас</a></li>
+        <li><a href="/archive" data-mn="→ Архив" data-en="→ Archive">→ Архив</a></li>
+        <li><a href="/for-authors" data-mn="→ Зааварчилгаа" data-en="→ Guidelines">→ Зааварчилгаа</a></li>
+        <li><a href="/about" data-mn="→ Бидний тухай" data-en="→ About">→ Бидний тухай</a></li>
+        <li><a href="/submit" data-mn="→ Бүтээл илгээх" data-en="→ Submit Article">→ Бүтээл илгээх</a></li>
+      </ul>
+    </div>
+    <div class="fcol">
+      <h4 data-i18n="footer-info">Мэдээлэл</h4>
+      <ul>
+        <li><a href="/for-authors" data-mn="→ Нийтлэлийн бодлого" data-en="→ Publication Policy">→ Нийтлэлийн бодлого</a></li>
+        <li><a href="/for-authors#ethics" data-mn="→ Ёс зүйн дүрэм" data-en="→ Ethics Guidelines">→ Ёс зүйн дүрэм</a></li>
+        <li><a href="/for-authors#review" data-mn="→ Хянан магадлал" data-en="→ Peer Review">→ Хянан магадлал</a></li>
+        <li><a href="/for-authors#format" data-mn="→ Ишлэлийн загвар" data-en="→ Citation Style">→ Ишлэлийн загвар</a></li>
+        <li><a href="/about#index" data-mn="→ Индексжүүлэлт" data-en="→ Indexing">→ Индексжүүлэлт</a></li>
+      </ul>
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.1)">
+        <div style="font-size:10px;font-weight:700;color:#82BAF0;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px" data-i18n="footer-indexing">Индексжүүлэлт</div>
+        <a href="https://www.mongoliajol.info/" target="_blank" rel="noopener"
+           style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);border-radius:8px;padding:8px 12px;transition:.2s;text-decoration:none"
+           onmouseover="this.style.background='rgba(255,255,255,0.16)'"
+           onmouseout="this.style.background='rgba(255,255,255,0.08)'">
+          <span style="font-size:16px">🌐</span>
+          <span>
+            <span style="display:block;font-size:12px;font-weight:700;color:white">Mongolia Journals Online</span>
+            <span style="font-size:10px;color:rgba(255,255,255,0.55)">mongoliajol.info</span>
+          </span>
+          <span style="font-size:11px;color:rgba(255,255,255,0.4);margin-left:2px">↗</span>
+        </a>
+      </div>
+    </div>
+    <div class="fcol">
+      <h4 data-i18n="footer-contact">Холбоо барих</h4>
+      <ul>
+        <li><a>tsats@mndu.gov.mn</a></li>
+        <li><a>www.mndu.gov.mn</a></li>
+        <li><a>+976-11 480172</a></li>
+        <li><a><span data-mn="Монгол Улс, Улаанбаатар хот, Баянзүрх, БНМАУ-ын баатар Д.Нямтайсүрэнгийн гудамж, 16 дугаар хороо, Улаанхуаран" data-en="Mongolia, Ulaanbaatar, Bayanzurkh, D.Nyamtaisurengiin Street, 16th khoroo, Ulaankhuaran">Монгол Улс, Улаанбаатар хот, Баянзүрх, БНМАУ-ын баатар Д.Нямтайсүрэнгийн гудамж, 16 дугаар хороо, Улаанхуаран</span></a></li>
+        <li style="margin-top:12px">
+          <a href="/submit" style="color:#A8D4FF;font-weight:600;font-size:13px" data-mn="✦ Бүтээл илгээх" data-en="✦ Submit Article">✦ Бүтээл илгээх</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <div class="fbot" data-i18n="footer-copy">© 2026 ҮБХИС.ЦАЦ</div>
+</footer>
+
+<script>
+/* ── Орчуулгын сан ── */
+var TRANSLATIONS = {
+  mn: {
+    'notif-head':        '🔔 Мэдэгдлүүд',
+    'notif-empty':       'Мэдэгдэл байхгүй байна',
+    'modal-title-login': 'Системд нэвтрэх',
+    'modal-title-register': 'Бүртгүүлэх',
+    'modal-title-forgot':'Нууц үг сэргээх',
+    'lbl-email':         'Имэйл хаяг',
+    'lbl-password':      'Нууц үг',
+    'btn-login':         'Нэвтрэх',
+    'login-no-acct':     'Бүртгэлгүй юу?',
+    'link-register':     'Бүртгүүлэх',
+    'link-forgot':       'Нууц үг мартсан',
+    'lbl-fullname':      'Бүтэн нэр',
+    'lbl-repeat-pass':   'Давтах',
+    'lbl-author-title':  '✍ Зохиогчоор бүртгүүлэх',
+    'lbl-author-desc':   'Бүтээл илгээх, нийтлүүлэх эрх авахыг хүсвэл сонгоно уу',
+    'lbl-author-confirm':'Би дээрх байгууллагын судлаач / багш / оюутан мөн бөгөөд эрдэм шинжилгээний бүтээл нийтлүүлэх зорилгоор бүртгүүлж байна гэдгийг баталгаажуулж байна.',
+    'lbl-institution':   'Байгууллага / Сургууль',
+    'btn-register-submit':'Бүртгүүлэх',
+    'btn-back':          'Буцах',
+    'forgot-desc':       'Бүртгэлтэй имэйл хаягаа оруулна уу.',
+    'btn-forgot-send':   'Илгээх',
+    'footer-desc':       'Үндэсний Батлан Хамгаалахын Их Сургуулийн эрдэм шинжилгээний сэтгүүл. 1999 оноос хойш улирал тутамдаа хэвлэгдэж байна.',
+    'footer-nav':        'Навигац',
+    'footer-info':       'Мэдээлэл',
+    'footer-contact':    'Холбоо барих',
+    'footer-indexing':   'Индексжүүлэлт',
+    'footer-copy':       '© 2026 ҮБХИС.ЦАЦ',
+    'hero-title':        'Эрдэм Шинжилгээний Бүтээлийн Нэгдсэн Сан',
+    'hero-sub':          'Аюулгүй байдал, цэргийн шинжлэх ухаан, батлан хамгаалахын чиглэлээр хийгдсэн судалгааны бүтээлүүд',
+    'btn-search':        'Хайх',
+    'stat-articles':     'Өгүүлэл',
+    'stat-issues':       'Дугаар',
+    'stat-years':        'Жил',
+    'stat-downloads':    'Татагдсан',
+    'section-recent':    'Сүүлийн нийтлэлүүд',
+    'btn-all-articles':  'Бүх өгүүлэл харах →',
+    'sidebar-issues':    'Дугаарууд',
+    'cta-title':         'Бүтээлээ илгээнэ үү',
+    'cta-text':          'ЦАЦ сэтгүүлд нийтлүүлэхийг хүссэн зохиогчдод нээлттэй байна.',
+    'btn-submit-now':    '✦ Одоо илгээх',
+    'sidebar-contact-title': 'Холбоо барих',
+    'empty-title':       'Нийтлэл байхгүй байна',
+    'empty-sub':         'Удахгүй нийтлэгдэх болно',
+    'about-label':       '✦ Сэтгүүлийн тухай',
+    'about-title':       'ҮБХИС.ЦАЦ Сэтгүүл',
+    'about-sub':         'Үндэсний Батлан Хамгаалахын Их Сургуулийн эрдэм шинжилгээний сэтгүүл',
+    'arch-title':        'Бүтээлийн Архив',
+    'arch-sub':          'Нийтлэгдсэн эрдэм шинжилгээний бүтээлүүдийг хайх, шүүх, үзэх',
+    'filter-head':       'Хайлт ба Шүүлтүүр',
+    'lbl-search-input':  'Хайлт',
+    'lbl-category':      'Судалгааны чиглэл',
+    'lbl-volume':        'Сэтгүүлийн дугаар',
+    'btn-filter-search': 'Хайх',
+    'btn-clear-filter':  '✕ Шүүлтүүр арилгах',
+    'stat-found':        'Олдсон',
+    'stat-volumes-lbl':  'Дугаар',
+    'no-results-title':  'Үр дүн олдсонгүй',
+    'no-results-sub':    'Таны хайлтын нөхцөлд тохирсон өгүүлэл олдсонгүй.',
+    'btn-all-articles2': '↺ Бүх өгүүлэл харах',
+    'guide-label':       '✦ Зохиогчдод',
+    'guide-title':       'Бүтээл илгээх зааварчилгаа',
+    'guide-sub':         'ЦАЦ сэтгүүлд өгүүлэл нийтлүүлэхийн тулд дагаж мөрдөх шаардлага, журам, зааварчилгаа',
+    'qn-steps':          'Алхамууд',
+    'qn-format':         'Форматын шаардлага',
+    'qn-review':         'Хянан магадлал',
+    'qn-ethics':         'Ёс зүй',
+    'qn-contact':        'Холбоо барих',
+    'step1-title':       'Бүртгүүлэх',
+    'step1-desc':        'Зохиогчоор бүртгэлийн данс үүсгэнэ',
+    'step2-title':       'Бэлтгэх',
+    'step2-desc':        'Форматын шаардлагын дагуу бичнэ',
+    'step3-title':       'Илгээх',
+    'step3-desc':        'PDF файлаа системд оруулна',
+    'step4-title':       'Хянах',
+    'step4-desc':        'Редакцийн хянан магадлал явагдана',
+    'step5-title':       'Нийтлэх',
+    'step5-desc':        'Батлагдсан өгүүлэл нийтлэгдэнэ',
+    'contact-title':     'Холбоо барих',
+    'contact-desc':      'Асуулт, санал хүсэлт байвал редакцийн зөвлөлтэй шууд холбогдоорой.',
+    'adm-title':         '⚙ Удирдлагын самбар',
+    'adm-pending':       'Хүлээгдэж буй',
+    'adm-reviewed':      'Шинжлэгдсэн',
+    'adm-published':     'Нийтлэгдсэн',
+    'adm-rejected':      'Татгалзагдсан',
+    'adm-revision':      'Засвар шаардлагатай',
+    'adm-all':           'Бүх нийтлэл',
+    'adm-users':         'Хэрэглэгчид',
+    'adm-activity':      'Идэвхтэй үйл',
+    'adm-sections':      'Хэсгүүд',
+    'prof-title':        'Профайл',
+    'prof-institution':  'Байгууллага',
+    'prof-registered':   'Бүртгэлтэй',
+    'prof-articles':     'Нийтлэлүүд',
+    'prof-downloads':    'Татагдсан',
+    'prof-edit':         'Мэдээлэл засах',
+    'prof-logout':       'Системээс гарах',
+    'prof-my-articles':  'Миний бүтээлүүд',
+    'prof-read-history': 'Уншилтын түүх',
+    'prof-dl-history':   'Таталтын түүх',
+    'prof-notifications':'Мэдэгдлүүд',
+    'prof-clear-notif':  'Бүгдийг устгах',
+    'prof-rejected':     'Татгалзагдсан өгүүллүүд',
+    'art-read-pdf':      'PDF унших',
+    'art-download':      'PDF татах',
+    'art-cite':          'Ишлэл хуулах',
+    'art-share':         'Хуваалцах',
+    'art-full-pdf':      'Бүтэн өгүүллийг PDF хэлбэрээр уншина уу',
+    'art-pdf-desc':      'Дэлгэрэнгүй агуулга, ишлэл, хүснэгт, зургуудыг PDF дотроос харна уу',
+    'sub-title':         'Бүтээл илгээх',
+    'lbl-title-mn':      'Гарчиг (Монгол)',
+    'lbl-title-en':      'Гарчиг (Англи)',
+    'lbl-abstract':      'Хураангуй',
+    'lbl-keywords':      'Түлхүүр үгс',
+    'lbl-category':      'Судалгааны чиглэл',
+    'lbl-volume':        'Дугаар'
+  },
+  en: {
+    'notif-head':        '🔔 Notifications',
+    'notif-empty':       'No notifications',
+    'modal-title-login': 'Sign In',
+    'modal-title-register': 'Register',
+    'modal-title-forgot':'Reset Password',
+    'lbl-email':         'Email address',
+    'lbl-password':      'Password',
+    'btn-login':         'Sign In',
+    'login-no-acct':     'No account?',
+    'link-register':     'Register',
+    'link-forgot':       'Forgot password',
+    'lbl-fullname':      'Full name',
+    'lbl-repeat-pass':   'Repeat',
+    'lbl-author-title':  '✍ Register as author',
+    'lbl-author-desc':   'Select to get permissions to submit and publish research',
+    'lbl-author-confirm':'I confirm that I am a researcher / lecturer / student of the above institution registering to publish scientific work.',
+    'lbl-institution':   'Institution / University',
+    'btn-register-submit':'Register',
+    'btn-back':          'Back',
+    'forgot-desc':       'Enter your registered email address.',
+    'btn-forgot-send':   'Send',
+    'footer-desc':       'The scientific journal of the National Defense University of Mongolia. Published quarterly since 1999.',
+    'footer-nav':        'Navigation',
+    'footer-info':       'Information',
+    'footer-contact':    'Contact',
+    'footer-indexing':   'Indexing',
+    'footer-copy':       '© 2026 MNDU.TSATS',
+    'hero-title':        'Integrated Research Repository',
+    'hero-sub':          'Research publications in security, military science, and national defense studies',
+    'btn-search':        'Search',
+    'stat-articles':     'Articles',
+    'stat-issues':       'Issues',
+    'stat-years':        'Years',
+    'stat-downloads':    'Downloads',
+    'section-recent':    'Recent Articles',
+    'btn-all-articles':  'View all articles →',
+    'sidebar-issues':    'Issues',
+    'cta-title':         'Submit Your Work',
+    'cta-text':          'Open for authors wishing to publish in the TSATS journal.',
+    'btn-submit-now':    '✦ Submit now',
+    'sidebar-contact-title': 'Contact',
+    'empty-title':       'No articles yet',
+    'empty-sub':         'Coming soon',
+    'about-label':       '✦ About the Journal',
+    'about-title':       'MNDU.TSATS Journal',
+    'about-sub':         'Scientific journal of the National Defense University of Mongolia',
+    'arch-title':        'Research Archive',
+    'arch-sub':          'Search, filter and browse published research articles',
+    'filter-head':       'Search & Filter',
+    'lbl-search-input':  'Search',
+    'lbl-category':      'Research Category',
+    'lbl-volume':        'Volume',
+    'btn-filter-search': 'Search',
+    'btn-clear-filter':  '✕ Clear filters',
+    'stat-found':        'Found',
+    'stat-volumes-lbl':  'Volumes',
+    'no-results-title':  'No results found',
+    'no-results-sub':    'No articles match your search criteria.',
+    'btn-all-articles2': '↺ View all articles',
+    'guide-label':       '✦ For Authors',
+    'guide-title':       'Submission Guidelines',
+    'guide-sub':         'Requirements, procedures and guidelines for publishing in the TSATS journal',
+    'qn-steps':          'Steps',
+    'qn-format':         'Format Requirements',
+    'qn-review':         'Peer Review',
+    'qn-ethics':         'Ethics',
+    'qn-contact':        'Contact',
+    'step1-title':       'Register',
+    'step1-desc':        'Create an author account',
+    'step2-title':       'Prepare',
+    'step2-desc':        'Write according to format requirements',
+    'step3-title':       'Submit',
+    'step3-desc':        'Upload your PDF file to the system',
+    'step4-title':       'Review',
+    'step4-desc':        'Editorial peer review process',
+    'step5-title':       'Publish',
+    'step5-desc':        'Accepted article is published',
+    'contact-title':     'Contact',
+    'contact-desc':      'For questions and inquiries, contact the editorial board directly.',
+    'adm-title':         '⚙ Admin Dashboard',
+    'adm-pending':       'Pending',
+    'adm-reviewed':      'Reviewed',
+    'adm-published':     'Published',
+    'adm-rejected':      'Rejected',
+    'adm-revision':      'Needs Revision',
+    'adm-all':           'All Articles',
+    'adm-users':         'Users',
+    'adm-activity':      'Activity',
+    'adm-sections':      'Sections',
+    'prof-title':        'Profile',
+    'prof-institution':  'Institution',
+    'prof-registered':   'Registered',
+    'prof-articles':     'Articles',
+    'prof-downloads':    'Downloads',
+    'prof-edit':         'Edit Profile',
+    'prof-logout':       'Sign Out',
+    'prof-my-articles':  'My Articles',
+    'prof-read-history': 'Reading History',
+    'prof-dl-history':   'Download History',
+    'prof-notifications':'Notifications',
+    'prof-clear-notif':  'Clear All',
+    'prof-rejected':     'Rejected Articles',
+    'art-read-pdf':      'Read PDF',
+    'art-download':      'Download PDF',
+    'art-cite':          'Copy Citation',
+    'art-share':         'Share',
+    'art-full-pdf':      'Read the full article as PDF',
+    'art-pdf-desc':      'View full content, citations, tables and figures inside the PDF',
+    'sub-title':         'Submit Article',
+    'lbl-title-mn':      'Title (Mongolian)',
+    'lbl-title-en':      'Title (English)',
+    'lbl-abstract':      'Abstract',
+    'lbl-keywords':      'Keywords',
+    'lbl-category':      'Research Category',
+    'lbl-volume':        'Volume'
+  }
+};
+
+var _lang = localStorage.getItem('lang') || 'mn';
+var _dark = localStorage.getItem('dark') === '1';
+
+/* Apply dark mode immediately before DOM ready to avoid flash */
+if (_dark) document.body.classList.add('dark');
+
+/* ── Mobile nav ── */
+var _HAMB_SVG   = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
+var _HAMB_CLOSE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+
+function toggleMobileNav() {
+  var nav = document.querySelector('nav');
+  var btn = document.getElementById('hamburgerBtn');
+  nav.classList.toggle('mob-open');
+  btn.innerHTML = nav.classList.contains('mob-open') ? _HAMB_CLOSE : _HAMB_SVG;
+}
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('nav a').forEach(function(a) {
+    a.addEventListener('click', function() {
+      document.querySelector('nav').classList.remove('mob-open');
+      var btn = document.getElementById('hamburgerBtn');
+      if (btn) btn.innerHTML = _HAMB_SVG;
+    });
+  });
+  applyLang();
+  updateDarkBtn(_dark);
+});
+
+/* ── Dark mode ── */
+var _MOON_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+var _SUN_SVG  = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>';
+
+function toggleDark() {
+  _dark = document.body.classList.toggle('dark');
+  localStorage.setItem('dark', _dark ? '1' : '0');
+  updateDarkBtn(_dark);
+}
+function updateDarkBtn(isDark) {
+  var btn = document.getElementById('darkBtn');
+  if (btn) btn.innerHTML = isDark ? _SUN_SVG : _MOON_SVG;
+  var mob = document.getElementById('darkBtnMob');
+  if (mob) mob.innerHTML = isDark ? _SUN_SVG : _MOON_SVG;
+}
+
+/* ── Language ── */
+function toggleLang() {
+  _lang = _lang === 'mn' ? 'en' : 'mn';
+  localStorage.setItem('lang', _lang);
+  applyLang();
+}
+function applyLang() {
+  var lbl = _lang === 'en' ? 'МН' : 'EN';
+  var lb = document.getElementById('langBtn');
+  if (lb) lb.textContent = lbl;
+  var lbm = document.getElementById('langBtnMob');
+  if (lbm) lbm.textContent = lbl;
+
+  var t = TRANSLATIONS[_lang] || TRANSLATIONS.mn;
+
+  /* data-mn / data-en — textContent орчуулга */
+  document.querySelectorAll('[data-mn]').forEach(function(el) {
+    if (el.children.length > 0) return; // SVG дүрс устгахгүй байх
+    el.textContent = _lang === 'en' ? (el.dataset.en || el.dataset.mn) : el.dataset.mn;
+  });
+
+  /* data-i18n — орчуулгын сангаас */
+  document.querySelectorAll('[data-i18n]').forEach(function(el) {
+    var key = el.dataset.i18n;
+    if (t[key] !== undefined && el.children.length === 0) el.textContent = t[key];
+  });
+
+  /* data-mn-ph / data-en-ph — placeholder орчуулга */
+  document.querySelectorAll('[data-mn-ph]').forEach(function(el) {
+    el.placeholder = _lang === 'en' ? (el.dataset.enPh || el.dataset.mnPh) : el.dataset.mnPh;
+  });
+}
+
+/* ── Login modal ── */
+function showLoginModal(section) {
+  document.getElementById('loginModal').classList.add('show');
+  if (section) showSection(section);
+  else showSection('login');
+  var el = document.getElementById('liEmail');
+  if (el) setTimeout(function(){ el.focus(); }, 150);
+}
+function closeModal() { document.getElementById('loginModal').classList.remove('show'); }
+
+function showSection(s) {
+  ['login','register','forgot','verify'].forEach(function(x){
+    var el = document.getElementById(x+'Section');
+    if (el) el.style.display = 'none';
+  });
+  var show = document.getElementById(s+'Section');
+  if (show) show.style.display = 'block';
+  var t = TRANSLATIONS[_lang] || TRANSLATIONS.mn;
+  var titles = {
+    login:    t['modal-title-login']    || 'Системд нэвтрэх',
+    register: t['modal-title-register'] || 'Бүртгүүлэх',
+    forgot:   t['modal-title-forgot']   || 'Нууц үг сэргээх',
+    verify:   'Код баталгаажуулах'
+  };
+  var mt = document.getElementById('modalTitle');
+  if (mt) mt.textContent = titles[s] || '';
+}
+
+/* ── Gmail / Утас таб сэлгэх ── */
+var _reContactTab = 'email';
+function switchContactTab(tab) {
+  _reContactTab = tab;
+  var tabE = document.getElementById('reTabEmail');
+  var tabP = document.getElementById('reTabPhone');
+  var wE   = document.getElementById('reEmailWrap');
+  var wP   = document.getElementById('rePhoneWrap');
+  var crimson = getComputedStyle(document.documentElement).getPropertyValue('--crimson').trim() || '#1B3C72';
+  var bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#F2F7FC';
+  if (tab === 'email') {
+    tabE.style.background = 'var(--crimson)'; tabE.style.color = 'white';
+    tabP.style.background = 'var(--bg)'; tabP.style.color = 'var(--text-muted)';
+    wE.style.display = ''; wP.style.display = 'none';
+  } else {
+    tabP.style.background = 'var(--crimson)'; tabP.style.color = 'white';
+    tabE.style.background = 'var(--bg)'; tabE.style.color = 'var(--text-muted)';
+    wP.style.display = ''; wE.style.display = 'none';
+  }
+}
+
+/* ── Author fields toggle ── */
+function toggleAuthorFields() {
+  var cb = document.getElementById('reIsAuthor');
+  var fields = document.getElementById('authorFields');
+  fields.style.display = cb.checked ? 'block' : 'none';
+  if (!cb.checked) {
+    document.getElementById('reInst').value = '';
+    var conf = document.getElementById('reConfirm');
+    if (conf) conf.checked = false;
+  }
+}
+
+/* ── Notification ── */
+function toggleNotif() {
+  var um = document.getElementById('userMenu');
+  if (um && um.classList.contains('show')) um.classList.remove('show');
+  document.getElementById('notifMenu').classList.toggle('show');
+}
+/* ── User menu ── */
+function toggleUserMenu() {
+  var nm = document.getElementById('notifMenu');
+  if (nm && nm.classList.contains('show')) nm.classList.remove('show');
+  document.getElementById('userMenu').classList.toggle('show');
+}
+document.addEventListener('click', function(e) {
+  var nm = document.getElementById('notifMenu');
+  if (nm) {
+    var b = document.querySelector('.notif-bell:not(.disabled)');
+    if (nm.classList.contains('show') && !nm.contains(e.target) && e.target !== b && !(b && b.contains(e.target)))
+      nm.classList.remove('show');
+  }
+  var um = document.getElementById('userMenu');
+  if (um) {
+    var chip = document.getElementById('userChip');
+    if (um.classList.contains('show') && !um.contains(e.target) && !(chip && chip.contains(e.target)))
+      um.classList.remove('show');
+  }
+});
+
+/* ── Login ── */
+function doLogin() {
+  var ident = document.getElementById('liIdent').value.trim();
+  var pass  = document.getElementById('liPass').value;
+  var al    = document.getElementById('loginAlert');
+  var t     = TRANSLATIONS[_lang] || TRANSLATIONS.mn;
+  if (!ident||!pass) { showAlert(al, 'Gmail эсвэл утасны дугаар болон нууц үгээ оруулна уу.'); return; }
+  var btn = document.querySelector('#loginSection .form-submit');
+  btn.innerHTML = '...'; btn.disabled = true;
+  fetch('/login',{ method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({identifier:ident, password:pass}) })
+  .then(function(r){ return r.json(); }).then(function(d){
+    if (d.success) { location.reload(); }
+    else { showAlert(al, d.error||'Алдаа гарлаа.'); btn.innerHTML = t['btn-login']||'Нэвтрэх'; btn.disabled=false; }
+  }).catch(function(){ showAlert(al, 'Сервертэй холбогдох боломжгүй.'); btn.innerHTML = t['btn-login']||'Нэвтрэх'; btn.disabled=false; });
+}
+
+/* ── Register step 1: send code ── */
+var _regContact = '';
+var _verifyTimerID = null;
+
+function doSendCode(resend) {
+  var name     = document.getElementById('reName').value.trim();
+  var contact  = _reContactTab === 'phone'
+    ? document.getElementById('rePhone').value.trim().replace(/\D/g,'')
+    : document.getElementById('reEmail').value.trim();
+  var pass     = document.getElementById('rePass').value;
+  var pass2    = document.getElementById('rePass2').value;
+  var isAuthor = document.getElementById('reIsAuthor').checked;
+  var inst     = isAuthor ? (document.getElementById('reInst').value.trim()) : '';
+  var al       = document.getElementById('regAlert');
+
+  if (!resend) {
+    if (!name || !contact || !pass) { showAlert(al, 'Бүх талбарыг бөглөнө үү.'); return; }
+    if (pass.length < 6) { showAlert(al, 'Нууц үг хамгийн багадаа 6 тэмдэгт байна.'); return; }
+    if (pass !== pass2)  { showAlert(al, 'Нууц үг таарахгүй байна.'); return; }
+    if (isAuthor && !inst) { showAlert(al, 'Байгууллагын нэрийг оруулна уу.'); return; }
+    if (isAuthor) {
+      var conf = document.getElementById('reConfirm');
+      if (conf && !conf.checked) { showAlert(al, 'Зохиогч мөн эсэхийг баталгаажуулна уу.'); return; }
+    }
+  } else {
+    contact = _regContact;
+    var name  = document.getElementById('reName').value.trim();
+    var pass  = document.getElementById('rePass').value;
+    var inst  = document.getElementById('reInst') ? document.getElementById('reInst').value.trim() : '';
+    var isAuthor = document.getElementById('reIsAuthor').checked;
+  }
+
+  var btn = document.querySelector('#registerSection .form-submit');
+  if (btn) { btn.innerHTML = '...'; btn.disabled = true; }
+  fetch('/register/send-code', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({full_name:name, contact:contact, password:pass, institution:inst, is_author:isAuthor}) })
+  .then(function(r){ return r.json(); })
+  .then(function(d) {
+    if (btn) { btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Код авах'; btn.disabled = false; }
+    if (!d.success) { showAlert(al, d.error || 'Алдаа гарлаа.'); return; }
+    _regContact = contact;
+    // Verify section рүү шилжих
+    showSection('verify');
+    var icon = document.getElementById('verifyIcon');
+    var info = document.getElementById('verifyInfo');
+    if (d.contact_type === 'phone') {
+      if (icon) icon.textContent = '📱';
+      if (info) info.textContent = d.contact_label + ' утасны дугаарт код илгээгдлээ.';
+    } else {
+      if (icon) icon.innerHTML = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--crimson)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>';
+      if (info) info.textContent = d.contact_label + ' хаяг руу код илгээгдлээ.';
+    }
+    // Demo code
+    var demoBox = document.getElementById('verifyDemoBox');
+    var demoCode = document.getElementById('verifyDemoCode');
+    if (d.demo_code) {
+      if (demoBox) demoBox.style.display = 'block';
+      if (demoCode) demoCode.textContent = d.demo_code;
+    } else {
+      if (demoBox) demoBox.style.display = 'none';
+    }
+    document.getElementById('verifyCodeInput').value = '';
+    startVerifyTimer(15 * 60);
+  })
+  .catch(function(){ if (btn) { btn.innerHTML = 'Код авах'; btn.disabled = false; } showAlert(al, 'Сервертэй холбогдох боломжгүй.'); });
+}
+
+/* ── Register step 2: verify code ── */
+function doVerifyReg() {
+  var code = document.getElementById('verifyCodeInput').value.trim();
+  var al   = document.getElementById('verifyAlert');
+  if (!code || code.length !== 6) { showAlert(al, '6 оронтой кодоо оруулна уу.'); return; }
+  var btn = document.querySelector('#verifySection .form-submit');
+  btn.innerHTML = '...'; btn.disabled = true;
+  fetch('/register/verify-code', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({contact: _regContact, code: code}) })
+  .then(function(r){ return r.json(); })
+  .then(function(d) {
+    if (d.success) {
+      if (_verifyTimerID) clearInterval(_verifyTimerID);
+      location.reload();
+    } else {
+      showAlert(al, d.error || 'Код буруу байна.');
+      btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px"><polyline points="20 6 9 17 4 12"/></svg>Баталгаажуулах';
+      btn.disabled = false;
+    }
+  })
+  .catch(function(){ showAlert(al, 'Сервертэй холбогдох боломжгүй.'); btn.innerHTML = 'Баталгаажуулах'; btn.disabled = false; });
+}
+
+function startVerifyTimer(seconds) {
+  if (_verifyTimerID) clearInterval(_verifyTimerID);
+  var el = document.getElementById('verifyTimer');
+  function tick() {
+    if (seconds <= 0) { clearInterval(_verifyTimerID); if (el) el.textContent = 'Кодын хугацаа дууслаа. Дахин авна уу.'; return; }
+    var m = Math.floor(seconds / 60), s = seconds % 60;
+    if (el) el.textContent = m + ':' + (s < 10 ? '0' : '') + s + ' үлдсэн';
+    seconds--;
+  }
+  tick();
+  _verifyTimerID = setInterval(tick, 1000);
+}
+
+function showAlert(el, msg) { el.className='alert alert-err'; el.textContent=msg; el.style.display='block'; }
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 3200);
+}
+
+function showSSEToast(msg, type) {
+  var t = document.createElement('div');
+  t.className = 'sse-toast' + (type ? ' sse-toast-' + type : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(function(){ t.classList.add('show'); }, 30);
+  setTimeout(function(){
+    t.classList.remove('show');
+    setTimeout(function(){ if (t.parentNode) t.parentNode.removeChild(t); }, 400);
+  }, 4500);
+}
+
+// ── SSE real-time notifications (starts only when user is logged in) ──
+(function() {
+  var bell = document.querySelector('.notif-bell:not(.disabled)');
+  if (!bell) return;
+  var es = new EventSource('/events');
+  es.onmessage = function(e) {
+    try {
+      var data = JSON.parse(e.data);
+      if (data.message) showSSEToast(data.message, data.type === 'notification' ? 'success' : '');
+      var bc = document.querySelector('.notif-count');
+      if (bc) {
+        bc.textContent = parseInt(bc.textContent || '0') + 1;
+      } else {
+        var badge = document.createElement('span');
+        badge.className = 'notif-count';
+        badge.textContent = '1';
+        bell.appendChild(badge);
+      }
+      if (data.type === 'new_article' && typeof addPendingArticle === 'function') {
+        addPendingArticle(data.article);
+      }
+      if (data.type === 'new_author' && typeof addPendingAuthor === 'function') {
+        addPendingAuthor(data.user);
+      }
+    } catch(err) {}
+  };
+})();
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

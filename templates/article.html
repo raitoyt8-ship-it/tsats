@@ -1,0 +1,351 @@
+﻿{% extends 'base.html' %}
+{% block title %}{{ article.title_mn[:60] }}{% endblock %}
+
+{% block head %}
+<style>
+.art-wrap { margin: 32px 0; padding: 0 64px; }
+
+/* Хавтас зам */
+.breadcrumb { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.breadcrumb a { color: var(--crimson); transition: .2s; }
+.breadcrumb a:hover { text-decoration: underline; }
+.breadcrumb span { color: var(--text-light); }
+
+/* Толгой хэсэг */
+.art-header {
+  background: white; border: 1px solid var(--border-soft);
+  border-radius: var(--rl); padding: 32px 36px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+  position: relative; overflow: hidden;
+}
+.art-header::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  background: linear-gradient(90deg, var(--crimson), var(--gold), var(--crimson));
+}
+.art-header h1 {
+  font-family: 'Noto Serif', 'Noto Sans', Georgia, serif;
+  font-size: 24px; font-weight: 700;
+  line-height: 1.4; margin-bottom: 10px; color: var(--text);
+}
+.art-header .en-title {
+  font-size: 14px; color: var(--text-muted);
+  font-style: italic; margin-bottom: 18px; line-height: 1.5;
+}
+.art-meta-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.art-author-row {
+  font-size: 14px; color: var(--text-muted);
+  border-top: 1px solid var(--border-soft);
+  padding-top: 14px; margin-top: 14px;
+  display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
+}
+.art-author-row strong { color: var(--text); }
+.art-view-count {
+  font-size: 12px; color: var(--text-light);
+  margin-top: 10px; display: flex; gap: 16px;
+}
+.art-view-count span { display: flex; align-items: center; gap: 5px; }
+.art-actions { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+
+/* Агуулгын хэсэг */
+.art-body {
+  background: white; border: 1px solid var(--border-soft);
+  border-radius: var(--rl); padding: 32px 36px;
+  margin-bottom: 20px; box-shadow: var(--shadow-sm);
+}
+.abstract-box {
+  background: linear-gradient(135deg, var(--gold-pale), rgba(232,242,252,0.5));
+  border-left: 4px solid var(--gold);
+  border-radius: 0 var(--r) var(--r) 0;
+  padding: 18px 22px; margin-bottom: 28px;
+}
+.abstract-box h4 {
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1.2px;
+  color: #1A4A90; margin-bottom: 10px;
+}
+.abstract-box p { font-size: 14px; line-height: 1.85; color: var(--text); }
+.keywords { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 14px; }
+.kw {
+  background: rgba(78,144,212,0.15);
+  color: #1A4A90; padding: 4px 12px;
+  border-radius: 20px; font-size: 12px; font-weight: 500;
+  border: 1px solid rgba(78,144,212,0.25);
+}
+
+/* Хэсгүүдийн товч харагдац */
+.sections-preview {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  margin-bottom: 20px;
+}
+.sec-row {
+  background: var(--bg); border: 1px solid var(--border-soft);
+  border-radius: var(--r); padding: 14px 16px;
+  border-left: 3px solid var(--crimson);
+}
+.sec-label {
+  font-size: 11px; font-weight: 700; color: var(--crimson);
+  text-transform: uppercase; letter-spacing: .7px; margin-bottom: 7px;
+}
+.sec-excerpt {
+  font-size: 13px; color: var(--text-muted); line-height: 1.65;
+}
+
+/* PDF уншах CTA */
+.pdf-cta {
+  display: flex; align-items: center; gap: 16px;
+  background: linear-gradient(135deg, rgba(139,26,26,0.05), rgba(78,144,212,0.08));
+  border: 1.5px solid rgba(27,60,114,0.12);
+  border-radius: var(--rl); padding: 20px 24px;
+}
+.pdf-cta-icon { font-size: 32px; flex-shrink: 0; }
+.pdf-cta-text { flex: 1; }
+.pdf-cta-text strong { display: block; font-size: 14px; color: var(--text); margin-bottom: 3px; }
+.pdf-cta-text span { font-size: 12px; color: var(--text-muted); }
+
+@media(max-width:700px) {
+  .sections-preview { grid-template-columns: 1fr; }
+  .pdf-cta { flex-direction: column; text-align: center; padding: 18px 16px; gap: 12px; }
+  .pdf-cta-text { text-align: center; }
+}
+
+/* Мэдээллийн хэсэг */
+.art-info {
+  background: white; border: 1px solid var(--border-soft);
+  border-radius: var(--rl); padding: 28px 32px;
+  box-shadow: var(--shadow-sm);
+}
+.info-grid { display: grid; grid-template-columns: 130px 1fr; gap: 10px; font-size: 13px; }
+.info-grid .lbl { color: var(--text-muted); font-weight: 600; padding: 6px 0; border-bottom: 1px solid var(--border-soft); }
+.info-grid .val { padding: 6px 0; border-bottom: 1px solid var(--border-soft); color: var(--text); }
+.cite-box {
+  background: var(--bg); border: 1px solid var(--border-soft);
+  border-radius: var(--r); padding: 16px;
+  font-size: 12px; font-family: 'Courier New', monospace;
+  color: var(--text); margin-top: 16px;
+  word-break: break-all; line-height: 1.7;
+}
+
+@media(max-width:700px) {
+  .art-wrap { padding: 0 14px; margin: 16px auto; }
+  .art-header { padding: 20px 16px; }
+  .art-body { padding: 20px 16px; }
+  .art-info { padding: 20px 16px; }
+  .art-header h1 { font-size: 20px; }
+  .art-actions { gap: 8px; }
+  .art-actions .btn { font-size: 13px; padding: 9px 16px; }
+}
+@media(max-width:480px) {
+  .info-grid { grid-template-columns: 1fr; }
+  .info-grid .lbl { border-bottom: none; padding-bottom: 0; font-size: 10px; color: var(--text-light); }
+  .info-grid .val { padding-top: 2px; margin-bottom: 10px; }
+  .art-actions .btn { font-size: 12px; padding: 8px 13px; }
+}
+.btn.bm-saved {
+  color: var(--crimson); border-color: var(--crimson);
+  background: var(--crimson-glow);
+}
+body.dark .btn.bm-saved {
+  color: var(--gold-light); border-color: var(--gold-light);
+  background: rgba(130,186,240,0.1);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="art-wrap">
+  <!-- Хавтас зам -->
+  <div class="breadcrumb">
+    <a href="/" data-mn="Нүүр" data-en="Home">Нүүр</a>
+    <span>›</span>
+    <a href="/archive" data-mn="Архив" data-en="Archive">Архив</a>
+    <span>›</span>
+    <span>{{ article.title_mn[:45] }}...</span>
+  </div>
+
+  <!-- Толгой хэсэг -->
+  <div class="art-header">
+    <div class="art-meta-row">
+      <span class="badge b-red">{{ article.category }}</span>
+      <span class="badge b-gold">ЦАЦ №{{ article.volume }}</span>
+      <span class="badge b-blue">{{ article.year }}</span>
+      <span class="badge b-green"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><polyline points="20 6 9 17 4 12"/></svg> <span data-mn="Нийтлэгдсэн" data-en="Published">Нийтлэгдсэн</span></span>
+    </div>
+    <h1>{{ article.title_mn }}</h1>
+    {% if article.title_en %}
+    <div class="en-title">{{ article.title_en }}</div>
+    {% endif %}
+    <div class="art-author-row">
+      <span><strong>Зохиогч:</strong> {{ article.author_name }}</span>
+      {% if article.author_institution %}
+      <span>{{ article.author_institution }}</span>
+      {% endif %}
+      {% if article.pages %}<span><strong>Хуудас:</strong> {{ article.pages }}</span>{% endif %}
+      {% if article.doi %}<span><strong>DOI:</strong> <span style="color:var(--crimson)">{{ article.doi }}</span></span>{% endif %}
+    </div>
+    <div class="art-view-count">
+      <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> {{ article.views }} үзэлт</span>
+      <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> {{ article.downloads }} татагдсан</span>
+    </div>
+    <div class="art-actions">
+      <a href="/view-pdf/{{ article.id }}" target="_blank" class="btn btn-gold"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> <span data-mn="PDF унших" data-en="Read PDF">PDF унших</span></a>
+      <a href="/download/{{ article.id }}" class="btn btn-red"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> <span data-mn="PDF татах" data-en="Download PDF">PDF татах</span></a>
+      <button id="bmBtn" class="btn btn-outline {% if is_bookmarked %}bm-saved{% endif %}"
+        onclick="toggleBookmark(this)"
+        data-article-id="{{ article.id }}"
+        data-logged-in="{{ 'true' if user else 'false' }}"
+        data-saved="{{ 'true' if is_bookmarked else 'false' }}">
+        <svg id="bmIcon" width="14" height="14" viewBox="0 0 24 24" fill="{% if is_bookmarked %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        <span id="bmTxt">{{ 'Хадгалсан' if is_bookmarked else 'Хадгалах' }}</span>
+      </button>
+      <button class="btn btn-outline" onclick="copyCite(this)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> <span data-mn="Ишлэл хуулах" data-en="Copy Citation">Ишлэл хуулах</span></button>
+      <button class="btn btn-outline" onclick="shareArt()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg> <span data-mn="Хуваалцах" data-en="Share">Хуваалцах</span></button>
+    </div>
+  </div>
+
+  <!-- Агуулга -->
+  <div class="art-body">
+    <div class="abstract-box">
+      <h4>Хураангуй / Abstract</h4>
+      <p>{{ article.abstract }}</p>
+      {% if article.keywords %}
+      <div class="keywords">
+        {% for kw in article.keywords.split(',') %}
+        <span class="kw">{{ kw.strip() }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    {% set has_sections = article.intro or article.methodology or article.results_text or article.conclusion %}
+    {% if has_sections %}
+    <div class="sections-preview">
+      {% set sections = [
+        ('Оршил', article.intro),
+        ('Судалгааны аргазүй', article.methodology),
+        ('Судалгааны үр дүн', article.results_text),
+        ('Дүгнэлт', article.conclusion)
+      ] %}
+      {% for title, text in sections %}
+        {% if text and text.strip() %}
+        <div class="sec-row">
+          <div class="sec-label">{{ title }}</div>
+          <div class="sec-excerpt">{{ text[:220] }}{% if text|length > 220 %}…{% endif %}</div>
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="pdf-cta">
+      <div class="pdf-cta-icon" style="color:var(--crimson)"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></div>
+      <div class="pdf-cta-text">
+        <strong data-mn="Бүтэн өгүүллийг PDF хэлбэрээр уншина уу" data-en="Read the full article in PDF format">Бүтэн өгүүллийг PDF хэлбэрээр уншина уу</strong>
+        <span data-mn="Дэлгэрэнгүй агуулга, ишлэл, хүснэгт, зургуудыг PDF дотроос харна уу" data-en="View full content, references, tables and figures in the PDF">Дэлгэрэнгүй агуулга, ишлэл, хүснэгт, зургуудыг PDF дотроос харна уу</span>
+      </div>
+      <a href="/view-pdf/{{ article.id }}" target="_blank" class="btn btn-red"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> <span data-mn="PDF унших" data-en="Read PDF">PDF унших</span></a>
+    </div>
+  </div>
+
+  <!-- Бүтээлийн мэдээлэл -->
+  <div class="art-info">
+    <div class="section-title" style="font-size:16px">Бүтээлийн мэдээлэл</div>
+    <div class="info-grid">
+      <span class="lbl" data-mn="Гарчиг" data-en="Title">Гарчиг</span><span class="val">{{ article.title_mn }}</span>
+      <span class="lbl" data-mn="Зохиогч" data-en="Author">Зохиогч</span><span class="val">{{ article.author_name }}</span>
+      <span class="lbl" data-mn="Байгууллага" data-en="Institution">Байгууллага</span><span class="val">{{ article.author_institution or 'ҮБХИС' }}</span>
+      <span class="lbl" data-mn="Сэтгүүл" data-en="Journal">Сэтгүүл</span><span class="val">ЦАЦ №{{ article.volume }}, {{ article.year }}</span>
+      <span class="lbl" data-mn="Хуудас" data-en="Pages">Хуудас</span><span class="val">{{ article.pages }}</span>
+      <span class="lbl">DOI</span><span class="val"><a href="https://doi.org/{{ article.doi }}" style="color:var(--crimson)">{{ article.doi }}</a></span>
+      <span class="lbl" data-mn="Лиценз" data-en="License">Лиценз</span><span class="val">CC BY 4.0 — Creative Commons Attribution</span>
+    </div>
+    <div id="citeSection" style="display:none">
+      <div style="font-size:13px;font-weight:600;color:var(--text-muted);margin-top:20px;margin-bottom:8px;text-transform:uppercase;letter-spacing:.7px">IEEE Ишлэлийн загвар</div>
+      <div class="cite-box" id="citeText"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleBookmark(btn) {
+  if (btn.dataset.loggedIn !== 'true') {
+    showLoginModal();
+    showToast('Хадгалахын тулд нэвтэрнэ үү');
+    return;
+  }
+  btn.disabled = true;
+  fetch('/api/bookmarks/toggle', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ article_id: parseInt(btn.dataset.articleId) })
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    btn.disabled = false;
+    if (!data.success) return;
+    var icon = document.getElementById('bmIcon');
+    var txt = document.getElementById('bmTxt');
+    if (data.bookmarked) {
+      btn.classList.add('bm-saved');
+      btn.dataset.saved = 'true';
+      icon.setAttribute('fill', 'currentColor');
+      txt.textContent = 'Хадгалсан';
+      showToast('✓ Нийтлэл хадгалагдлаа');
+    } else {
+      btn.classList.remove('bm-saved');
+      btn.dataset.saved = 'false';
+      icon.setAttribute('fill', 'none');
+      txt.textContent = 'Хадгалах';
+      showToast('Хадгалсанаас хасагдлаа');
+    }
+  })
+  .catch(function() { btn.disabled = false; });
+}
+
+var _cite = {{ (article.author_name + ', "' + article.title_mn + '," ЦАЦ, vol. ' + article.volume|string + ', pp. ' + (article.pages or '—') + ', ' + article.year|string + ('. doi: ' + article.doi if article.doi else '') + '.') | tojson }};
+
+function copyCite(btn) {
+  var sec = document.getElementById('citeSection');
+  document.getElementById('citeText').textContent = _cite;
+  sec.style.display = 'block';
+  sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(_cite).then(function() {
+      showToast('✓ IEEE ишлэл хуулагдлаа');
+      var orig = btn.textContent;
+      btn.textContent = '✓ Хуулагдлаа';
+      btn.style.color = '#2D7D32';
+      setTimeout(function() { btn.textContent = orig; btn.style.color = ''; }, 2200);
+    });
+  } else {
+    var ta = document.createElement('textarea');
+    ta.value = _cite;
+    document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('✓ IEEE ишлэл хуулагдлаа');
+  }
+}
+
+function shareArt() {
+  var url = location.href;
+  var title = {{ article.title_mn | tojson }};
+  if (navigator.share) {
+    navigator.share({ title: title, text: title, url: url }).catch(function(){});
+  } else {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(function() { showToast('✓ Холбоос хуулагдлаа'); });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = url; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('✓ Холбоос хуулагдлаа');
+    }
+  }
+}
+</script>
+{% endblock %}

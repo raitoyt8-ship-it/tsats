@@ -1,0 +1,1033 @@
+{% extends 'base.html' %}
+{% block title %}Админ — Удирдлага{% endblock %}
+
+{% block head %}
+<style>
+/* ══ PAGE ══ */
+.adm-page { margin: 28px 0 56px; padding: 0 64px; }
+
+/* ══ STATS GRID ══ */
+.stat-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 12px; margin-bottom: 22px; }
+.stat-box {
+  background: white; border: 1px solid var(--border-soft);
+  border-radius: var(--rl); padding: 18px 16px;
+  display: flex; align-items: center; gap: 14px;
+  box-shadow: var(--shadow-sm); transition: .2s;
+  position: relative; overflow: hidden;
+}
+.stat-box:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+.stat-box::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; }
+.stat-box:nth-child(1)::after { background: var(--gold); }
+.stat-box:nth-child(2)::after { background: #FF8C00; }
+.stat-box:nth-child(3)::after { background: #2D7D32; }
+.stat-box:nth-child(4)::after { background: #E53935; }
+.stat-box:nth-child(5)::after { background: #8E44AD; }
+.stat-ico {
+  width: 40px; height: 40px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.stat-ico.blue   { background: rgba(78,144,212,0.15); color: #1A4A90; }
+.stat-ico.orange { background: rgba(255,140,0,0.12);  color: #B86000; }
+.stat-ico.green  { background: rgba(45,125,50,0.12);  color: #2D7D32; }
+.stat-ico.red    { background: rgba(229,57,53,0.12);  color: #C62828; }
+.stat-ico.purple { background: rgba(142,68,173,0.12); color: #6C3483; }
+.stat-num { font-size: 28px; font-weight: 800; line-height: 1; }
+.stat-lbl { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .7px; margin-top: 3px; font-weight: 600; }
+
+/* ══ BODY ══ */
+.adm-body { display: grid; grid-template-columns: 250px 1fr; gap: 18px; align-items: start; }
+
+/* ══ SIDEBAR NAV ══ */
+.adm-nav {
+  background: white; border: 1px solid var(--border-soft);
+  border-radius: var(--rl); box-shadow: var(--shadow-sm);
+  overflow: hidden; position: sticky; top: 80px;
+  order: -1;
+}
+.adm-nav-hdr {
+  padding: 14px 18px 10px;
+  font-size: 10px; font-weight: 800; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 1.2px;
+  border-bottom: 1px solid var(--border-soft);
+  background: linear-gradient(135deg, var(--bg), white);
+}
+.adm-nav-divider {
+  height: 1px; background: var(--border-soft);
+  margin: 4px 0;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; padding: 12px 16px;
+  background: none; border: none; border-left: 3px solid transparent;
+  border-bottom: 1px solid var(--border-soft);
+  cursor: pointer; text-align: left; transition: .15s;
+  font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif;
+}
+.nav-item:last-child { border-bottom: none; }
+.nav-item:hover { background: var(--bg); }
+.nav-item.active { background: var(--gold-pale); border-left-color: var(--crimson); }
+.ni-icon { flex-shrink: 0; color: var(--text-muted); display: flex; }
+.nav-item.active .ni-icon { color: var(--crimson); }
+.ni-label { font-size: 13px; color: var(--text-muted); flex: 1; line-height: 1.2; font-weight: 500; }
+.nav-item.active .ni-label { color: var(--crimson); font-weight: 700; }
+.ni-badge {
+  font-size: 10px; font-weight: 700; padding: 2px 7px;
+  border-radius: 10px; flex-shrink: 0; line-height: 1.4;
+  background: var(--crimson); color: white;
+}
+.ni-badge.b-orange { background: #FF8C00; }
+.ni-badge.b-gray   { background: var(--text-light); }
+.ni-badge.b-green  { background: #2D7D32; }
+.ni-badge.b-purple { background: #8E44AD; }
+
+/* ══ MAIN CONTENT ══ */
+.adm-main {
+  background: white; border: 1px solid var(--border-soft);
+  border-radius: var(--rl); box-shadow: var(--shadow-sm); overflow: hidden; min-height: 420px;
+}
+.adm-pane { display: none; }
+.adm-pane.active { display: block; }
+
+/* Pane header */
+.pane-hdr {
+  padding: 14px 20px; border-bottom: 1px solid var(--border-soft);
+  background: linear-gradient(to right, var(--bg), white);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.pane-hdr-left { min-width: 0; }
+.pane-title { font-size: 14px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; }
+.pane-title svg { color: var(--crimson); }
+.pane-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.pane-tools { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+/* Search */
+.srch-wrap { position: relative; display: flex; align-items: center; }
+.srch-ico { position: absolute; left: 10px; color: var(--text-light); pointer-events: none; }
+.srch-inp {
+  border: 1.5px solid var(--border); border-radius: 20px;
+  padding: 6px 12px 6px 32px; font-size: 12px; outline: none; transition: .2s;
+  font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif;
+  width: 180px; background: white; color: var(--text);
+}
+.srch-inp:focus { border-color: var(--crimson); }
+
+/* ══ ARTICLE ROWS ══ */
+.art-row {
+  display: grid; grid-template-columns: 1fr 160px 310px;
+  gap: 10px 12px; align-items: center;
+  padding: 12px 20px; border-bottom: 1px solid var(--border-soft); transition: background .12s;
+}
+.art-row:last-child { border-bottom: none; }
+.art-row:hover { background: #F5F9FF; }
+.art-ttl {
+  font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.4;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.art-ttl a { color: var(--crimson); }
+.art-meta {
+  font-size: 11px; color: var(--text-muted); margin-top: 4px;
+  display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+}
+.art-meta .sep { color: var(--border); }
+.art-status-col { text-align: center; }
+.art-acts { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; justify-content: flex-end; }
+
+/* Quick-action buttons */
+.qa {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 9px; border-radius: 16px;
+  font-size: 11px; font-weight: 600; border: 1.5px solid;
+  cursor: pointer; transition: .15s; white-space: nowrap;
+  text-decoration: none; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif;
+  line-height: 1.2;
+}
+.qa:hover { transform: translateY(-1px); }
+.qa svg { flex-shrink: 0; }
+.qa-green  { background: rgba(45,125,50,.08); color:#2D7D32; border-color:rgba(45,125,50,.3); }
+.qa-green:hover  { background:#2D7D32; color:white; border-color:#2D7D32; }
+.qa-orange { background: rgba(255,140,0,.08); color:#D56A00; border-color:rgba(255,140,0,.3); }
+.qa-orange:hover { background:#FF8C00; color:white; border-color:#FF8C00; }
+.qa-red    { background: rgba(198,40,40,.06); color:#C62828; border-color:rgba(198,40,40,.25); }
+.qa-red:hover    { background:#C62828; color:white; border-color:#C62828; }
+.qa-navy   { background: var(--crimson-glow); color:var(--crimson); border-color:rgba(27,60,114,.25); }
+.qa-navy:hover   { background:var(--crimson); color:white; border-color:var(--crimson); }
+.qa-purple { background: rgba(142,68,173,0.08); color:#6C3483; border-color:rgba(142,68,173,0.25); }
+.qa-purple:hover { background:#8E44AD; color:white; border-color:#8E44AD; }
+.qa-gray   { background: var(--bg); color:var(--text-muted); border-color:var(--border); padding:5px 7px; }
+.qa-gray:hover   { background:#C62828; color:white; border-color:#C62828; }
+
+/* Revision comment strip */
+.revision-comment {
+  font-size: 11px; color: #6C3483; background: rgba(142,68,173,0.08);
+  border: 1px solid rgba(142,68,173,0.2); border-radius: 6px;
+  padding: 4px 10px; margin-top: 5px; font-style: italic;
+}
+
+/* Empty state */
+.empty-pane { text-align: center; padding: 56px 24px; color: var(--text-muted); }
+.empty-pane .ep-ico { display: flex; justify-content: center; margin-bottom: 14px; color: var(--text-light); }
+.empty-pane p { font-size: 13px; }
+
+/* ══ USER ROWS ══ */
+.usr-row {
+  display: grid; grid-template-columns: 44px 1fr auto auto 40px;
+  gap: 0 14px; align-items: center;
+  padding: 13px 20px; border-bottom: 1px solid var(--border-soft);
+  transition: background .15s; text-decoration: none; color: inherit;
+}
+.usr-row:last-child { border-bottom: none; }
+.usr-row:hover { background: var(--gold-pale); }
+.usr-ava {
+  width: 40px; height: 40px; border-radius: 50%; overflow: hidden;
+  background: linear-gradient(135deg, var(--crimson-light), var(--gold));
+  color: white; display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; flex-shrink: 0; justify-self: center;
+  box-shadow: 0 2px 8px rgba(27,60,114,0.2);
+}
+.usr-name  { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.3; }
+.usr-email { font-size: 11px; color: var(--text-muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.usr-date  { font-size: 11px; color: var(--text-light); white-space: nowrap; }
+.usr-del   { display: flex; align-items: center; justify-content: center; }
+
+/* ══ ACTIVITY ══ */
+.act-grid { display: grid; grid-template-columns: 1fr 1fr; }
+.act-sec { padding: 16px 20px; }
+.act-sec:nth-child(odd)  { border-right: 1px solid var(--border-soft); }
+.act-sec:nth-child(1), .act-sec:nth-child(2) { border-bottom: 1px solid var(--border-soft); }
+.act-hdr { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; gap: 7px; }
+.act-hdr svg { color: var(--crimson); }
+.act-item {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding: 7px 10px; border-radius: 8px; margin-bottom: 5px; gap: 8px;
+  background: var(--bg); border: 1px solid var(--border-soft); font-size: 12px;
+}
+.act-item .ai-name { font-weight: 500; color: var(--text); line-height: 1.3; flex: 1; }
+.act-item .ai-time { font-size: 10px; color: var(--text-light); flex-shrink: 0; white-space: nowrap; }
+
+/* ══ REJECT / REVISION MODAL ══ */
+.rj-modal {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.55); backdrop-filter: blur(3px);
+  z-index: 2000; align-items: center; justify-content: center;
+}
+.rj-modal.show { display: flex; animation: fadeIn .2s ease; }
+.rj-box {
+  background: white; border-radius: 20px; width: 92%; max-width: 420px;
+  overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,0.22);
+}
+.rj-hdr {
+  color: white; padding: 16px 22px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.rj-hdr.red    { background: linear-gradient(135deg, #7B1A1A, #C62828); }
+.rj-hdr.purple { background: linear-gradient(135deg, #5B2C6F, #8E44AD); }
+.rj-hdr h3 { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.rj-close { background: rgba(255,255,255,0.18); border: none; color: white; cursor: pointer; width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; transition: .2s; }
+.rj-close:hover { background: rgba(255,255,255,0.3); }
+.rj-body { padding: 22px; }
+.rj-body label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .7px; display: block; margin-bottom: 8px; }
+.rj-body textarea { width: 100%; border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13px; outline: none; resize: vertical; min-height: 90px; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; transition: .2s; color: var(--text); background: white; }
+.rj-body textarea:focus { border-color: var(--crimson); }
+.rj-submit { margin-top: 14px; width: 100%; color: white; border: none; padding: 12px; border-radius: 20px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif; transition: .2s; display: flex; align-items: center; justify-content: center; gap: 7px; }
+.rj-submit.red    { background: linear-gradient(135deg,#7B1A1A,#C62828); }
+.rj-submit.purple { background: linear-gradient(135deg,#5B2C6F,#8E44AD); }
+.rj-submit:hover { filter: brightness(1.08); }
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:1000px) {
+  .stat-grid { grid-template-columns: repeat(3,1fr); }
+}
+@media(max-width:900px) {
+  .adm-body { grid-template-columns: 1fr; overflow-x: hidden; }
+  .adm-body > * { min-width: 0; }
+  .adm-nav { position: static; display: flex; overflow-x: auto; border-radius: var(--r); }
+  .adm-nav-hdr { display: none; }
+  .nav-item { border-left: none; border-bottom: 3px solid transparent; flex-direction: column; gap: 3px; padding: 10px 12px; min-width: 80px; }
+  .nav-item.active { background: var(--gold-pale); border-bottom-color: var(--crimson); }
+  .ni-badge { display: none; }
+  .ni-label { font-size: 10px; }
+}
+@media(max-width:700px) {
+  .adm-page { padding: 0 10px; overflow-x: hidden; }
+  .adm-body { overflow-x: hidden; }
+  .adm-body > * { min-width: 0; }
+  .stat-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat-num { font-size: 24px; }
+  .art-row { grid-template-columns: 1fr auto; }
+  .art-status-col { display: none; }
+  .act-grid { grid-template-columns: 1fr; }
+  .act-sec:nth-child(odd) { border-right: none; }
+  .act-sec:nth-child(2) { border-bottom: 1px solid var(--border-soft); }
+  .usr-row { grid-template-columns: 40px 1fr auto; padding: 11px 14px; }
+  .usr-row > *:nth-child(3), .usr-row > *:nth-child(4) { display: none; }
+  .qa-txt { display: none; }
+  .pane-hdr { flex-wrap: wrap; gap: 8px; padding: 12px 14px; }
+  .pane-tools { width: 100%; }
+  .pane-hdr-left { min-width: 0; width: 100%; }
+}
+@media(max-width:480px) {
+  .art-row { grid-template-columns: 1fr; gap: 6px; }
+  .art-acts { justify-content: flex-start; }
+  .pane-tools { flex-wrap: wrap; gap: 6px; }
+  .srch-inp { width: 130px; }
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+  .adm-page { padding: 0 6px; }
+  .pane-hdr { padding: 14px 16px; }
+}
+
+/* ══ DARK MODE ══ */
+body.dark .stat-box { background: #112035; border-color: #1D3450; }
+body.dark .stat-ico.blue   { background: rgba(78,144,212,0.2); }
+body.dark .stat-ico.orange { background: rgba(255,140,0,0.15); }
+body.dark .stat-ico.green  { background: rgba(45,125,50,0.2); }
+body.dark .stat-ico.red    { background: rgba(229,57,53,0.15); }
+body.dark .stat-ico.purple { background: rgba(142,68,173,0.2); }
+body.dark .adm-nav { background: #112035; border-color: #1D3450; }
+body.dark .adm-nav-hdr { background: #162B42; }
+body.dark .adm-main { background: #112035; border-color: #1D3450; }
+body.dark .pane-hdr { background: linear-gradient(to right, #162B42, #112035); }
+body.dark .srch-inp { background: #162B42; border-color: #1D3450; color: #D6E8F5; }
+body.dark .srch-inp:focus { border-color: #4E90D4; }
+body.dark .art-row:hover { background: #162B42; }
+body.dark .usr-row:hover { background: #162B42; }
+body.dark .nav-item:hover { background: #162B42; }
+body.dark .nav-item.active { background: rgba(27,60,114,0.25); border-left-color: var(--crimson); }
+body.dark .act-item { background: #162B42; border-color: #1D3450; }
+body.dark .rj-box { background: #112035; }
+body.dark .rj-body textarea { background: #162B42; border-color: #1D3450; color: #D6E8F5; }
+body.dark .revision-comment { background: rgba(142,68,173,0.15); border-color: rgba(142,68,173,0.3); }
+
+/* ── Activity log row ── */
+.alog-row { display:flex; align-items:flex-start; gap:12px; padding:12px 20px; border-bottom:1px solid var(--border-soft); transition:.12s; }
+.alog-row:hover { background: var(--bg); }
+.alog-ico { width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; }
+.alog-body { flex:1; min-width:0; }
+.alog-desc { font-size:13px; color:var(--text); line-height:1.4; }
+.alog-meta { display:flex; align-items:center; gap:8px; margin-top:3px; font-size:11px; color:var(--text-light); }
+.alog-tag { flex-shrink:0; font-size:10px; padding:2px 7px; border-radius:8px; font-weight:600; white-space:nowrap; }
+/* per-type colors */
+.ev-green  .alog-ico, .ev-green  .alog-tag { background:#2D7D3218; color:#2D7D32; }
+.ev-blue   .alog-ico, .ev-blue   .alog-tag { background:#1A4A9018; color:#1A4A90; }
+.ev-purple .alog-ico, .ev-purple .alog-tag { background:#6C348318; color:#6C3483; }
+.ev-amber  .alog-ico, .ev-amber  .alog-tag { background:#B8860B18; color:#B8860B; }
+.ev-red    .alog-ico, .ev-red    .alog-tag { background:#C6282818; color:#C62828; }
+.ev-violet .alog-ico, .ev-violet .alog-tag { background:#8E44AD18; color:#8E44AD; }
+body.dark .alog-row:hover { background:#162B42; }
+body.dark .alog-desc { color:#D6E8F5; }
+body.dark .alog-meta { color:#6A9ABF; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="adm-page">
+  <div class="section-title" style="margin-bottom:18px">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/><path d="M14.83 9.17a4 4 0 0 1 0 5.66M9.17 9.17a4 4 0 0 0 0 5.66"/></svg>
+    <span data-mn="Удирдлагын самбар" data-en="Admin Dashboard">Удирдлагын самбар</span>
+  </div>
+
+  <!-- ══ STATS ══ -->
+  <div class="stat-grid">
+    <div class="stat-box">
+      <div class="stat-ico blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+      <div>
+        <div class="stat-num" style="color:#1A4A90">{{ stats.pending }}</div>
+        <div class="stat-lbl" data-i18n="adm-pending">Хүлээгдэж буй</div>
+      </div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-ico orange"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg></div>
+      <div>
+        <div class="stat-num" style="color:#FF8C00">{{ stats.reviewed }}</div>
+        <div class="stat-lbl" data-i18n="adm-reviewed">Шинжлэгдсэн</div>
+      </div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-ico green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+      <div>
+        <div class="stat-num" style="color:#2D7D32">{{ stats.published }}</div>
+        <div class="stat-lbl" data-i18n="adm-published">Нийтлэгдсэн</div>
+      </div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-ico red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+      <div>
+        <div class="stat-num" style="color:#E53935">{{ stats.rejected }}</div>
+        <div class="stat-lbl" data-i18n="adm-rejected">Татгалзсан</div>
+      </div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-ico purple"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
+      <div>
+        <div class="stat-num" style="color:#8E44AD">{{ stats.revision }}</div>
+        <div class="stat-lbl" data-i18n="adm-revision">Засвар шаардлагатай</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ BODY ══ -->
+  <div class="adm-body">
+
+    <!-- LEFT: content panes -->
+    <div class="adm-main">
+
+      <!-- ── Хүлээгдэж буй ── -->
+      <div class="adm-pane active" id="panePending">
+        <div class="pane-hdr">
+          <div class="pane-hdr-left">
+            <div class="pane-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> <span data-i18n="adm-pending">Хүлээгдэж буй бүтээлүүд</span></div>
+            <div class="pane-sub">{{ stats.pending }} бүтээл шинжлэгдэхийг хүлээж байна</div>
+          </div>
+          <div class="pane-tools">
+            <div class="srch-wrap"><span class="srch-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span><input class="srch-inp" type="text" placeholder="Хайх..." oninput="filterPane('panePending',this.value)"></div>
+            <form action="/admin/articles/delete-status/pending" method="POST" onsubmit="return confirm('Хүлээгдэж буй БҮГДИЙГ устгах уу?')">
+              <button type="submit" class="qa qa-red" style="font-size:11px;padding:5px 11px;display:inline-flex;align-items:center;gap:4px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Бүгдийг устгах</button>
+            </form>
+          </div>
+        </div>
+        {% if pending %}
+        <div id="pendingRows">
+          {% for a in pending %}
+          <div class="art-row">
+            <div>
+              <div class="art-ttl" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                {{ a.title_mn }}
+                {% if a.is_revised %}
+                <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgba(142,68,173,0.12);color:#6C3483;border:1px solid rgba(142,68,173,0.25);white-space:nowrap"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> Дахин засагдсан</span>
+                {% endif %}
+              </div>
+              <div class="art-meta">
+                <span>{{ a.author_name }}</span><span class="sep">·</span>
+                <span class="badge b-blue" style="font-size:10px">{{ a.category }}</span>
+                <span class="sep">·</span><span>{{ a.submitted_at[:10] }}</span>
+              </div>
+            </div>
+            <div class="art-status-col">
+              <span class="status-pending" style="display:inline-flex;align-items:center;gap:4px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Хүлээгдэж байна</span>
+            </div>
+            <div class="art-acts">
+              <a href="/admin/article/{{ a.id }}/review" class="qa qa-navy"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg> Шинжлэх</a>
+              <a href="/admin/article/{{ a.id }}/publish" class="qa qa-green" onclick="return confirm('Шинжлэлгүйгээр нийтлэх үү?')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Нийтлэх</a>
+              <button class="qa qa-purple" onclick="openRevision({{ a.id }})"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> Засвар</button>
+              <a href="/admin/article/{{ a.id }}/delete" class="qa qa-gray" onclick="return confirm('Устгах уу?')" title="Устгах"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></a>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-pane" id="pendingEmpty">
+          <div class="ep-ico"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+          <p>Хүлээгдэж буй бүтээл байхгүй байна.</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- ── Шинжлэгдсэн ── -->
+      <div class="adm-pane" id="paneReviewed">
+        <div class="pane-hdr">
+          <div class="pane-hdr-left">
+            <div class="pane-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> <span data-i18n="adm-reviewed">Шинжлэгдсэн бүтээлүүд</span></div>
+            <div class="pane-sub">{{ stats.reviewed }} бүтээл нийтлэгдэхийг хүлээж байна</div>
+          </div>
+          <div class="pane-tools">
+            <div class="srch-wrap"><span class="srch-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span><input class="srch-inp" type="text" placeholder="Хайх..." oninput="filterPane('paneReviewed',this.value)"></div>
+            <form action="/admin/articles/delete-status/reviewed" method="POST" onsubmit="return confirm('Шинжлэгдсэн БҮГДИЙГ устгах уу?')">
+              <button type="submit" class="qa qa-red" style="font-size:11px;padding:5px 11px;display:inline-flex;align-items:center;gap:4px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Бүгдийг устгах</button>
+            </form>
+          </div>
+        </div>
+        {% if reviewed %}
+        <div>
+          {% for a in reviewed %}
+          <div class="art-row">
+            <div>
+              <div class="art-ttl">{{ a.title_mn }}</div>
+              <div class="art-meta">
+                <span>{{ a.author_name }}</span><span class="sep">·</span>
+                <span class="badge b-blue" style="font-size:10px">{{ a.category }}</span>
+                <span class="sep">·</span><span>{{ a.submitted_at[:10] }}</span>
+              </div>
+            </div>
+            <div class="art-status-col">
+              <span class="status-reviewed" style="display:inline-flex;align-items:center;gap:4px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> Шинжлэгдсэн</span>
+            </div>
+            <div class="art-acts">
+              <a href="/admin/article/{{ a.id }}/publish" class="qa qa-green" onclick="return confirm('Нийтлэх үү?')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Нийтлэх</a>
+              <button class="qa qa-purple" onclick="openRevision({{ a.id }})"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> Засвар</button>
+              <button class="qa qa-red" onclick="openReject({{ a.id }})"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Татгалзах</button>
+              <a href="/admin/article/{{ a.id }}/delete" class="qa qa-gray" onclick="return confirm('Устгах уу?')" title="Устгах"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></a>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-pane">
+          <div class="ep-ico"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg></div>
+          <p>Шинжлэгдсэн бүтээл байхгүй байна.</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- ── Нийтлэгдсэн ── -->
+      <div class="adm-pane" id="panePublished">
+        <div class="pane-hdr">
+          <div class="pane-hdr-left">
+            <div class="pane-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> <span data-i18n="adm-published">Нийтлэгдсэн бүтээлүүд</span></div>
+            <div class="pane-sub">{{ stats.published }} бүтээл нийтлэгдсэн</div>
+          </div>
+          <div class="pane-tools">
+            <div class="srch-wrap"><span class="srch-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span><input class="srch-inp" type="text" placeholder="Хайх..." oninput="filterPane('panePublished',this.value)"></div>
+            <form action="/admin/articles/delete-status/published" method="POST" onsubmit="return confirm('Нийтлэгдсэн БҮГДИЙГ устгах уу?')">
+              <button type="submit" class="qa qa-red" style="font-size:11px;padding:5px 11px;display:inline-flex;align-items:center;gap:4px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Бүгдийг устгах</button>
+            </form>
+          </div>
+        </div>
+        {% if published %}
+        <div>
+          {% for a in published %}
+          <div class="art-row">
+            <div>
+              <div class="art-ttl"><a href="/article/{{ a.id }}" target="_blank">{{ a.title_mn }}</a></div>
+              <div class="art-meta">
+                <span>{{ a.author_name }}</span><span class="sep">·</span>
+                <span class="badge b-blue" style="font-size:10px">{{ a.category }}</span>
+                <span class="sep">·</span><span>{{ a.submitted_at[:10] }}</span>
+              </div>
+            </div>
+            <div class="art-status-col">
+              <span class="status-published" style="display:inline-flex;align-items:center;gap:4px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Нийтлэгдсэн</span>
+            </div>
+            <div class="art-acts">
+              <a href="/admin/article/{{ a.id }}/unpublish" class="qa qa-orange" onclick="return confirm('Нийтлэлтээс хасах уу?')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg> Буцаах</a>
+              <a href="/admin/article/{{ a.id }}/delete" class="qa qa-gray" onclick="return confirm('Устгах уу?')" title="Устгах"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></a>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-pane">
+          <div class="ep-ico"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+          <p>Нийтлэгдсэн бүтээл байхгүй байна.</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- ── Засвар шаардлагатай ── -->
+      <div class="adm-pane" id="paneRevision">
+        <div class="pane-hdr">
+          <div class="pane-hdr-left">
+            <div class="pane-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> <span data-i18n="adm-revision">Засвар шаардлагатай бүтээлүүд</span></div>
+            <div class="pane-sub">{{ stats.revision }} бүтээл зохиогчид засвар хийгдэхийг хүлээж байна</div>
+          </div>
+          <div class="pane-tools">
+            <div class="srch-wrap"><span class="srch-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span><input class="srch-inp" type="text" placeholder="Хайх..." oninput="filterPane('paneRevision',this.value)"></div>
+            <form action="/admin/articles/delete-status/revision" method="POST" onsubmit="return confirm('Засварт буй БҮГДИЙГ устгах уу?')">
+              <button type="submit" class="qa qa-red" style="font-size:11px;padding:5px 11px;display:inline-flex;align-items:center;gap:4px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Бүгдийг устгах</button>
+            </form>
+          </div>
+        </div>
+        {% if revision %}
+        <div>
+          {% for a in revision %}
+          <div class="art-row">
+            <div>
+              <div class="art-ttl">{{ a.title_mn }}</div>
+              <div class="art-meta">
+                <span>{{ a.author_name }}</span><span class="sep">·</span>
+                <span class="badge b-blue" style="font-size:10px">{{ a.category }}</span>
+                <span class="sep">·</span><span>{{ a.submitted_at[:10] }}</span>
+              </div>
+              {% if a.revision_comment %}
+              <div class="revision-comment">Тайлбар: {{ a.revision_comment[:100] }}{% if a.revision_comment|length > 100 %}…{% endif %}</div>
+              {% endif %}
+            </div>
+            <div class="art-status-col">
+              <span style="background:rgba(142,68,173,0.1);color:#6C3483;padding:3px 12px;border-radius:20px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:4px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> Засвар хийгдэж байна</span>
+            </div>
+            <div class="art-acts">
+              <a href="/admin/article/{{ a.id }}/publish" class="qa qa-green" onclick="return confirm('Нийтлэх үү?')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Нийтлэх</a>
+              <button class="qa qa-red" onclick="openReject({{ a.id }})"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Татгалзах</button>
+              <a href="/admin/article/{{ a.id }}/delete" class="qa qa-gray" onclick="return confirm('Устгах уу?')" title="Устгах"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></a>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-pane">
+          <div class="ep-ico"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
+          <p>Засвар хийгдэж буй бүтээл байхгүй байна.</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- ── Татгалзагдсан ── -->
+      <div class="adm-pane" id="paneRejected">
+        <div class="pane-hdr">
+          <div class="pane-hdr-left">
+            <div class="pane-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> <span data-i18n="adm-rejected">Татгалзагдсан бүтээлүүд</span></div>
+            <div class="pane-sub">{{ stats.rejected }} бүтээл татгалзагдсан</div>
+          </div>
+          <div class="pane-tools">
+            <div class="srch-wrap"><span class="srch-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span><input class="srch-inp" type="text" placeholder="Хайх..." oninput="filterPane('paneRejected',this.value)"></div>
+            <form action="/admin/articles/delete-status/rejected" method="POST" onsubmit="return confirm('Татгалзагдсан БҮГДИЙГ устгах уу?')">
+              <button type="submit" class="qa qa-red" style="font-size:11px;padding:5px 11px;display:inline-flex;align-items:center;gap:4px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Бүгдийг устгах</button>
+            </form>
+          </div>
+        </div>
+        {% if rejected %}
+        <div>
+          {% for a in rejected %}
+          <div class="art-row">
+            <div>
+              <div class="art-ttl">{{ a.title_mn }}</div>
+              <div class="art-meta">
+                <span>{{ a.author_name }}</span><span class="sep">·</span>
+                <span class="badge b-blue" style="font-size:10px">{{ a.category }}</span>
+                <span class="sep">·</span><span>{{ a.submitted_at[:10] }}</span>
+                {% if a.reject_reason %}<span class="sep">·</span><span style="color:#C62828;font-style:italic">{{ a.reject_reason[:50] }}</span>{% endif %}
+              </div>
+            </div>
+            <div class="art-status-col">
+              <span class="status-rejected" style="display:inline-flex;align-items:center;gap:4px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Татгалзагдсан</span>
+            </div>
+            <div class="art-acts">
+              <a href="/admin/article/{{ a.id }}/publish" class="qa qa-green" onclick="return confirm('Нийтлэх үү?')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Нийтлэх</a>
+              <a href="/admin/article/{{ a.id }}/delete" class="qa qa-gray" onclick="return confirm('Устгах уу?')" title="Устгах"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></a>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-pane">
+          <div class="ep-ico"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+          <p>Татгалзагдсан бүтээл байхгүй байна.</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- ── Бүх нийтлэл ── -->
+      <div class="adm-pane" id="paneAll">
+        <div class="pane-hdr">
+          <div class="pane-hdr-left">
+            <div class="pane-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> <span data-i18n="adm-all">Бүх нийтлэлүүд</span></div>
+            <div class="pane-sub">Нийт {{ articles|length }} бүтээл</div>
+          </div>
+          <div class="pane-tools">
+            <div class="srch-wrap">
+              <span class="srch-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+              <input class="srch-inp" type="text" placeholder="Хайх..." oninput="filterAll(this.value)">
+            </div>
+            <form action="/admin/articles/delete-all" method="POST" style="display:inline"
+                  onsubmit="return confirm('БҮГДИЙГ устгах уу?\n\nЭнэ үйлдлийг буцааж болохгүй!')">
+              <button type="submit" class="qa qa-red" style="font-size:12px;padding:6px 12px;display:inline-flex;align-items:center;gap:5px">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Бүгдийн устгах
+              </button>
+            </form>
+          </div>
+        </div>
+        <div id="allRows">
+          {% for a in articles %}
+          <div class="art-row" data-s="{{ (a.title_mn + ' ' + a.author_name)|lower }}">
+            <div>
+              <div class="art-ttl">
+                {% if a.status=='published' %}<a href="/article/{{ a.id }}" target="_blank">{{ a.title_mn }}</a>
+                {% else %}{{ a.title_mn }}{% endif %}
+              </div>
+              <div class="art-meta">
+                <span>{{ a.author_name }}</span><span class="sep">·</span>
+                <span class="badge b-blue" style="font-size:10px">{{ a.category }}</span>
+                <span class="sep">·</span><span>{{ a.year }} №{{ a.volume }}</span>
+              </div>
+            </div>
+            <div class="art-status-col">
+              {% set s = a.status %}
+              <span class="status-{{ s }}" style="display:inline-flex;align-items:center;gap:3px">
+                {% if s=='published' %}<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Нийтлэгдсэн
+                {% elif s=='pending' %}<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Хүлээгдэж байна
+                {% elif s=='reviewed' %}<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> Шинжлэгдсэн
+                {% elif s=='revision' %}<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> Засвар
+                {% elif s=='rejected' %}<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Татгалзсан
+                {% endif %}
+              </span>
+            </div>
+            <div class="art-acts">
+              {% if a.status == 'published' %}
+              <a href="/admin/article/{{ a.id }}/unpublish" class="qa qa-orange" onclick="return confirm('Нийтлэлтээс хасах уу?')" title="Буцаах"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg> Буцаах</a>
+              {% else %}
+              <a href="/admin/article/{{ a.id }}/publish" class="qa qa-green" onclick="return confirm('Нийтлэх үү?')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Нийтлэх</a>
+              {% endif %}
+              {% if a.status in ['pending','reviewed'] %}
+              <button class="qa qa-purple" onclick="openRevision({{ a.id }})"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>
+              {% endif %}
+              {% if a.status in ['pending','reviewed','revision'] %}
+              <button class="qa qa-red" onclick="openReject({{ a.id }})"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+              {% endif %}
+              <a href="/admin/article/{{ a.id }}/delete" class="qa qa-gray" onclick="return confirm('Устгах уу?')" title="Устгах"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></a>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- ── Хэрэглэгчид ── -->
+      <div class="adm-pane" id="paneUsers">
+        <div class="pane-hdr">
+          <div class="pane-hdr-left">
+            <div class="pane-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> <span data-i18n="adm-users">Хэрэглэгчид</span></div>
+            <div class="pane-sub">Нийт {{ stats.users }} хэрэглэгч</div>
+          </div>
+          <div class="pane-tools">
+            <div class="srch-wrap"><span class="srch-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span><input class="srch-inp" type="text" placeholder="Хайх..." oninput="filterUsers(this.value)"></div>
+          </div>
+        </div>
+        <div>
+          {% for u in users %}
+          <a href="/admin/user/{{ u.id }}" class="usr-row" style="text-decoration:none;color:inherit;cursor:pointer">
+            <div class="usr-ava">
+              {% if u.profile_pic %}<img src="/static/uploads/{{ u.profile_pic }}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" loading="lazy" decoding="async">{% else %}{{ u.full_name[:1].upper() }}{% endif %}
+            </div>
+            <div>
+              <div class="usr-name">{{ u.full_name }}</div>
+              <div class="usr-email">{{ u.email }}{% if u.institution %} · {{ u.institution }}{% endif %}</div>
+            </div>
+            <span class="badge {{ 'b-gold' if u.role=='admin' else 'b-blue' if u.role=='author' else 'b-gray' }}" style="font-size:10px">
+              {{ {'admin':'Админ','author':'Зохиогч','reader':'Уншигч'}.get(u.role, u.role) }}
+            </span>
+            <span class="usr-date">{{ u.created_at[:10] }}</span>
+            <div class="usr-del" onclick="event.stopPropagation()">
+              {% if u.id != user.id %}
+              <button type="button" class="qa qa-gray" onclick="event.stopPropagation();if(confirm('Устгах уу?'))location.href='/admin/user/{{ u.id }}/delete'" title="Устгах"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+              {% else %}
+              <span style="font-size:11px;color:var(--text-light)">Та</span>
+              {% endif %}
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- ── Шинэ Зохиолчид ── -->
+      <div class="adm-pane" id="paneNewAuthors">
+        <div class="pane-hdr">
+          <div class="pane-hdr-left">
+            <div class="pane-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg> Шинэ зохиолчид (шалгаагүй)</div>
+            <div class="pane-sub" id="newAuthSub">{{ pending_authors|length }} зохиолч шалгагдахыг хүлээж байна</div>
+          </div>
+        </div>
+        <div id="newAuthorsRows">
+          {% if pending_authors %}
+          {% for u in pending_authors %}
+          <div class="usr-row" id="ua-{{ u.id }}">
+            <div class="usr-ava">{{ u.full_name[:1].upper() }}</div>
+            <div>
+              <div class="usr-name">{{ u.full_name }}</div>
+              <div class="usr-email">{{ u.email }}{% if u.institution %} · {{ u.institution }}{% endif %}</div>
+            </div>
+            <span class="badge b-blue" style="font-size:10px">Зохиогч</span>
+            <span class="usr-date">{{ u.created_at[:10] }}</span>
+            <div class="usr-del" style="gap:6px;justify-content:flex-end">
+              <form action="/admin/user/{{ u.id }}/verify" method="POST" style="display:inline">
+                <button type="submit" class="qa qa-green" style="font-size:11px" title="Баталгаажуулах"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span class="qa-txt"> Баталгаажуулах</span></button>
+              </form>
+              <form action="/admin/user/{{ u.id }}/reject-author" method="POST" onsubmit="return confirm('Зохиогч болохыг татгалзах уу?')" style="display:inline">
+                <button type="submit" class="qa qa-red" style="font-size:11px" title="Татгалзах"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span class="qa-txt"> Татгалзах</span></button>
+              </form>
+            </div>
+          </div>
+          {% endfor %}
+          {% else %}
+          <div class="empty-pane" id="newAuthEmpty">
+            <div class="ep-ico"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></div>
+            <p>Шалгаагүй зохиолч байхгүй байна.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- ── Сайтын идэвхийн лог ── -->
+      <div class="adm-pane" id="paneActivity">
+        <div class="pane-hdr">
+          <div class="pane-hdr-left">
+            <div class="pane-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> Сайтын идэвхийн лог</div>
+            <div class="pane-sub">Бүх үйл явдлын дэлгэрэнгүй бүртгэл</div>
+          </div>
+        </div>
+        {% if activity_log %}
+        <div style="padding:8px 0">
+          {% for ev in activity_log %}
+          {% if ev.event_type == 'new_user' %}{% set ecls = 'ev-green' %}{% set el = 'Бүртгэл' %}
+          {% elif ev.event_type == 'new_article' %}{% set ecls = 'ev-blue' %}{% set el = 'Өгүүлэл' %}
+          {% elif ev.event_type == 'article_resubmit' %}{% set ecls = 'ev-purple' %}{% set el = 'Дахин илгээсэн' %}
+          {% elif ev.event_type == 'article_published' %}{% set ecls = 'ev-green' %}{% set el = 'Нийтлэгдсэн' %}
+          {% elif ev.event_type == 'article_reviewed' %}{% set ecls = 'ev-amber' %}{% set el = 'Шинжлэгдсэн' %}
+          {% elif ev.event_type == 'article_rejected' %}{% set ecls = 'ev-red' %}{% set el = 'Татгалзсан' %}
+          {% elif ev.event_type == 'article_revision' %}{% set ecls = 'ev-violet' %}{% set el = 'Засвар' %}
+          {% elif ev.event_type == 'phone_linked' %}{% set ecls = 'ev-blue' %}{% set el = 'Утас' %}
+          {% else %}{% set ecls = 'ev-blue' %}{% set el = ev.event_type %}{% endif %}
+          <div class="alog-row {{ ecls }}">
+            <div class="alog-ico">
+              {% if ev.event_type == 'new_user' %}<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+              {% elif ev.event_type == 'new_article' %}<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+              {% elif ev.event_type == 'article_resubmit' %}<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              {% elif ev.event_type == 'article_published' %}<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              {% elif ev.event_type == 'article_reviewed' %}<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+              {% elif ev.event_type == 'article_rejected' %}<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+              {% elif ev.event_type == 'article_revision' %}<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              {% elif ev.event_type == 'phone_linked' %}<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.08 6.08l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              {% else %}<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg>{% endif %}
+            </div>
+            <div class="alog-body">
+              <div class="alog-desc">{{ ev.description }}</div>
+              <div class="alog-meta">
+                <span>{{ ev.created_at[:16] }}</span>
+                {% if ev.user_name %}<span>· {{ ev.user_name }}</span>{% endif %}
+              </div>
+            </div>
+            <div class="alog-tag">{{ el }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-pane">
+          <div class="ep-ico"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+          <p>Идэвхийн бүртгэл байхгүй байна.</p>
+        </div>
+        {% endif %}
+      </div>
+
+    </div><!-- /adm-main -->
+
+    <!-- RIGHT: sidebar nav -->
+    <div class="adm-nav">
+      <div class="adm-nav-hdr" data-i18n="adm-sections">Хэсгүүд</div>
+
+      <!-- Үйл явц -->
+      <button class="nav-item active" onclick="showPane('Pending',this)">
+        <span class="ni-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+        <span class="ni-label" data-i18n="adm-pending">Хүлээгдэж буй</span>
+        {% if stats.pending > 0 %}<span class="ni-badge">{{ stats.pending }}</span>{% endif %}
+      </button>
+      <button class="nav-item" onclick="showPane('Reviewed',this)">
+        <span class="ni-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg></span>
+        <span class="ni-label" data-i18n="adm-reviewed">Шинжлэгдсэн</span>
+        {% if stats.reviewed > 0 %}<span class="ni-badge b-orange">{{ stats.reviewed }}</span>{% endif %}
+      </button>
+      <button class="nav-item" onclick="showPane('Published',this)">
+        <span class="ni-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
+        <span class="ni-label" data-i18n="adm-published">Нийтлэгдсэн</span>
+        <span class="ni-badge b-green">{{ stats.published }}</span>
+      </button>
+      <button class="nav-item" onclick="showPane('Revision',this)">
+        <span class="ni-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></span>
+        <span class="ni-label" data-i18n="adm-revision">Засвар шаардлагатай</span>
+        {% if stats.revision > 0 %}<span class="ni-badge b-purple">{{ stats.revision }}</span>{% endif %}
+      </button>
+      <button class="nav-item" onclick="showPane('Rejected',this)">
+        <span class="ni-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></span>
+        <span class="ni-label" data-i18n="adm-rejected">Татгалзсан</span>
+        {% if stats.rejected > 0 %}<span class="ni-badge">{{ stats.rejected }}</span>{% endif %}
+      </button>
+
+      <div class="adm-nav-divider"></div>
+
+      <button class="nav-item" onclick="showPane('All',this)">
+        <span class="ni-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+        <span class="ni-label" data-i18n="adm-all">Бүх нийтлэл</span>
+        <span class="ni-badge b-gray">{{ articles|length }}</span>
+      </button>
+      <button class="nav-item" onclick="showPane('Users',this)">
+        <span class="ni-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        <span class="ni-label" data-i18n="adm-users">Хэрэглэгчид</span>
+        <span class="ni-badge b-gray">{{ stats.users }}</span>
+      </button>
+      <button class="nav-item" onclick="showPane('NewAuthors',this)">
+        <span class="ni-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></span>
+        <span class="ni-label">Шинэ зохиолчид</span>
+        {% if pending_authors %}<span class="ni-badge" id="newAuthBadge">{{ pending_authors|length }}</span>{% else %}<span class="ni-badge b-gray" id="newAuthBadge" style="display:none">0</span>{% endif %}
+      </button>
+      <button class="nav-item" onclick="showPane('Activity',this)">
+        <span class="ni-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+        <span class="ni-label" data-i18n="adm-activity">Идэвхтэй</span>
+      </button>
+    </div>
+
+  </div><!-- /adm-body -->
+</div><!-- /adm-page -->
+
+<!-- ══ REJECT MODAL ══ -->
+<div class="rj-modal" id="rjModal" onclick="if(event.target===this)closeReject()">
+  <div class="rj-box">
+    <div class="rj-hdr red">
+      <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Татгалзах</h3>
+      <button class="rj-close" onclick="closeReject()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="rj-body">
+      <form id="rjForm" method="POST" action="">
+        <label>Татгалзах шалтгаан</label>
+        <textarea name="comment" placeholder="Шалтгааныг дэлгэрэнгүй оруулна уу..." required></textarea>
+        <button type="submit" class="rj-submit red"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Татгалзах</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ══ REVISION MODAL ══ -->
+<div class="rj-modal" id="rvModal" onclick="if(event.target===this)closeRevision()">
+  <div class="rj-box">
+    <div class="rj-hdr purple">
+      <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> Засвар хүсэх</h3>
+      <button class="rj-close" onclick="closeRevision()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="rj-body">
+      <form id="rvForm" method="POST" action="">
+        <label>Засвар хийх зүйлс</label>
+        <textarea name="comment" placeholder="Зохиогчид юу засах шаардлагатайг тайлбарлана уу..." required></textarea>
+        <button type="submit" class="rj-submit purple"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> Засварлах хүсэлт илгээх</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const PANES = ['Pending','Reviewed','Published','Revision','Rejected','All','Users','NewAuthors','Activity'];
+
+function showPane(name, btn) {
+  PANES.forEach(function(p) {
+    var el = document.getElementById('pane' + p);
+    if (el) el.classList.remove('active');
+  });
+  var t = document.getElementById('pane' + name);
+  if (t) t.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(function(b) { b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+}
+
+function filterAll(q) {
+  var rows = document.querySelectorAll('#allRows .art-row');
+  var lq = q.toLowerCase();
+  rows.forEach(function(r) {
+    r.style.display = (r.dataset.s || '').includes(lq) ? '' : 'none';
+  });
+}
+
+function filterPane(paneId, q) {
+  var rows = document.querySelectorAll('#' + paneId + ' .art-row');
+  var lq = q.toLowerCase();
+  rows.forEach(function(r) {
+    var txt = r.textContent || '';
+    r.style.display = txt.toLowerCase().includes(lq) ? '' : 'none';
+  });
+}
+
+function openReject(id) {
+  document.getElementById('rjForm').action = '/admin/article/' + id + '/reject';
+  document.getElementById('rjModal').classList.add('show');
+}
+function closeReject() { document.getElementById('rjModal').classList.remove('show'); }
+
+function openRevision(id) {
+  document.getElementById('rvForm').action = '/admin/article/' + id + '/revision';
+  document.getElementById('rvModal').classList.add('show');
+}
+function closeRevision() { document.getElementById('rvModal').classList.remove('show'); }
+
+function filterUsers(q) {
+  var rows = document.querySelectorAll('#paneUsers .usr-row');
+  var lq = q.toLowerCase();
+  rows.forEach(function(r) {
+    r.style.display = r.textContent.toLowerCase().includes(lq) ? '' : 'none';
+  });
+}
+
+// ── Live SSE: add a new pending article row without page refresh ──
+function addPendingArticle(art) {
+  var empty = document.getElementById('pendingEmpty');
+  var rows  = document.getElementById('pendingRows');
+  if (!rows) {
+    if (empty) {
+      var wrap = document.createElement('div');
+      wrap.id  = 'pendingRows';
+      empty.parentNode.replaceChild(wrap, empty);
+      rows = wrap;
+    } else { return; }
+  }
+  var row = document.createElement('div');
+  row.className = 'art-row';
+  row.innerHTML =
+    '<div>' +
+      '<div class="art-ttl">' + (art.title_mn || '') + '</div>' +
+      '<div class="art-meta">' +
+        '<span>' + (art.author_name || '') + '</span><span class="sep">·</span>' +
+        '<span class="badge b-blue" style="font-size:10px">' + (art.category || '') + '</span>' +
+        '<span class="sep">·</span><span>' + (art.submitted_at || '') + '</span>' +
+      '</div>' +
+    '</div>' +
+    '<div class="art-status-col"><span class="status-pending" style="display:inline-flex;align-items:center;gap:4px">' +
+      '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Хүлээгдэж байна</span></div>' +
+    '<div class="art-acts">' +
+      '<a href="/admin/article/' + art.id + '/review" class="qa qa-navy">Шинжлэх</a>' +
+      '<a href="/admin/article/' + art.id + '/publish" class="qa qa-green" onclick="return confirm(\'Нийтлэх үү?\')">Нийтлэх</a>' +
+      '<button class="qa qa-purple" onclick="openRevision(' + art.id + ')">Засвар</button>' +
+      '<a href="/admin/article/' + art.id + '/delete" class="qa qa-gray" onclick="return confirm(\'Устгах уу?\')">Устгах</a>' +
+    '</div>';
+  rows.insertBefore(row, rows.firstChild);
+  var sub = document.querySelector('#panePending .pane-sub');
+  if (sub) {
+    var n = (rows.querySelectorAll('.art-row').length);
+    sub.textContent = n + ' бүтээл шинжлэгдэхийг хүлээж байна';
+  }
+}
+
+// ── Live SSE: add a new unverified author card without page refresh ──
+function addPendingAuthor(u) {
+  var empty = document.getElementById('newAuthEmpty');
+  var rows  = document.getElementById('newAuthorsRows');
+  if (empty) empty.style.display = 'none';
+  if (!rows) return;
+  var row = document.createElement('div');
+  row.className = 'usr-row';
+  row.id = 'ua-' + u.id;
+  row.innerHTML =
+    '<div class="usr-ava">' + ((u.full_name || '?')[0].toUpperCase()) + '</div>' +
+    '<div>' +
+      '<div class="usr-name">' + (u.full_name || '') + '</div>' +
+      '<div class="usr-email">' + (u.email || '') + (u.institution ? ' · ' + u.institution : '') + '</div>' +
+    '</div>' +
+    '<span class="badge b-blue" style="font-size:10px">Зохиогч</span>' +
+    '<span class="usr-date">' + (u.created_at || '') + '</span>' +
+    '<div class="usr-del" style="gap:6px;justify-content:flex-end">' +
+      '<form action="/admin/user/' + u.id + '/verify" method="POST" style="display:inline">' +
+        '<button type="submit" class="qa qa-green" style="font-size:11px" title="Баталгаажуулах"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span class="qa-txt"> Баталгаажуулах</span></button>' +
+      '</form>' +
+      '<form action="/admin/user/' + u.id + '/reject-author" method="POST" onsubmit="return confirm(\'Татгалзах уу?\')" style="display:inline">' +
+        '<button type="submit" class="qa qa-red" style="font-size:11px" title="Татгалзах"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1=\'18\' y1=\'6\' x2=\'6\' y2=\'18\'/><line x1=\'6\' y1=\'6\' x2=\'18\' y2=\'18\'/></svg><span class="qa-txt"> Татгалзах</span></button>' +
+      '</form>' +
+    '</div>';
+  rows.insertBefore(row, rows.firstChild);
+  var badge = document.getElementById('newAuthBadge');
+  if (badge) {
+    badge.style.display = '';
+    badge.textContent = parseInt(badge.textContent || '0') + 1;
+  }
+  var sub = document.getElementById('newAuthSub');
+  if (sub) {
+    var cnt = rows.querySelectorAll('.usr-row').length;
+    sub.textContent = cnt + ' зохиолч шалгагдахыг хүлээж байна';
+  }
+}
+
+(function() {
+  var hash = location.hash.replace('#','');
+  var map = { pending:'Pending', reviewed:'Reviewed', published:'Published', revision:'Revision', rejected:'Rejected', all:'All', users:'Users', 'new-authors':'NewAuthors', activity:'Activity' };
+  var pane = map[hash];
+  if (pane) {
+    var btns = document.querySelectorAll('.nav-item');
+    var idx = Object.keys(map).indexOf(hash);
+    if (btns[idx]) showPane(pane, btns[idx]);
+  }
+})();
+</script>
+{% endblock %}

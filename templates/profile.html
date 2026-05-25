@@ -1,0 +1,1148 @@
+﻿{% extends 'base.html' %}
+{% block title %}Профайл{% endblock %}
+
+{% block head %}
+<style>
+.prof-wrap { margin: 32px 0; padding: 0 64px; display: grid; grid-template-columns: 280px 1fr; gap: 24px; }
+
+/* Профайл карт */
+.prof-card {
+  background: white; border: 1px solid var(--border-soft);
+  border-radius: var(--rl); overflow: hidden;
+  box-shadow: var(--shadow); height: fit-content;
+  position: sticky; top: 90px;
+}
+.prof-card-top {
+  background: linear-gradient(160deg, var(--crimson-dark), var(--crimson));
+  padding: 28px 24px; text-align: center; position: relative;
+}
+.prof-card-top::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M20 0L0 20l20 20 20-20z'/%3E%3C/g%3E%3C/svg%3E") repeat;
+}
+.prof-avatar-wrap {
+  position: relative; display: inline-block; margin-bottom: 14px;
+  cursor: pointer;
+}
+.prof-avatar {
+  width: 80px; height: 80px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  color: var(--crimson-dark);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; font-weight: 800;
+  border: 3px solid rgba(255,255,255,0.4);
+  box-shadow: 0 6px 24px rgba(0,0,0,0.3);
+  position: relative; transition: .2s;
+}
+.prof-avatar-wrap:hover .prof-avatar,
+.prof-avatar-wrap:hover img.prof-avatar { filter: brightness(0.88); }
+.avatar-pencil {
+  position: absolute; bottom: 2px; right: 2px;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: white;
+  border: 2px solid rgba(255,255,255,0.9);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; line-height: 1;
+  transition: .2s; z-index: 2;
+  color: var(--crimson-dark);
+}
+.prof-avatar-wrap:hover .avatar-pencil {
+  background: var(--crimson);
+  border-color: white;
+  transform: scale(1.15);
+  color: white;
+}
+.prof-top-info { display: contents; }
+.prof-name { font-family: 'Noto Serif', 'Noto Sans', Georgia, serif; font-size: 17px; font-weight: 700; color: white; margin-bottom: 4px; position: relative; }
+.prof-email { font-size: 12px; color: rgba(255,255,255,0.65); position: relative; margin-bottom: 10px; }
+.prof-card-body { padding: 20px 24px; }
+.prof-stats-grid { display: block; }
+.prof-stat-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border-soft); font-size: 13px; }
+.prof-stat-row:last-child { border-bottom: none; }
+.prof-stat-row .k { color: var(--text-muted); }
+.prof-stat-row .v { font-weight: 600; color: var(--text); }
+
+/* Профайл карт товчнууд */
+.prof-action-btn {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 9px 14px; border-radius: var(--r);
+  font-size: 13px; font-weight: 600;
+  font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif;
+  transition: .2s; cursor: pointer; width: 100%;
+  border: 1.5px solid var(--border-soft);
+  color: var(--text-muted); background: none;
+}
+.prof-action-btn:hover { background: var(--bg); color: var(--text); border-color: var(--border); }
+.prof-action-btn.primary {
+  background: linear-gradient(135deg, var(--crimson), var(--crimson-light));
+  color: white; border-color: transparent;
+  box-shadow: 0 3px 12px rgba(27,60,114,0.2);
+}
+.prof-action-btn.primary:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 5px 18px rgba(27,60,114,0.3); }
+
+/* Мэдээлэл засах modal дотоод */
+.edit-file-lbl {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 14px; border: 1.5px dashed var(--border);
+  border-radius: var(--r); background: var(--bg); cursor: pointer;
+  transition: .2s; font-size: 13px; color: var(--text-muted);
+}
+.edit-file-lbl:hover { border-color: var(--crimson); background: var(--crimson-glow); }
+.edit-file-lbl span { font-size: 11px; color: var(--text-light); }
+.pw-wrap { position: relative; }
+.pw-wrap .form-control { padding-right: 40px; }
+.pw-eye {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer; font-size: 14px;
+  color: var(--text-light); padding: 3px 5px; border-radius: 5px;
+  transition: .15s; line-height: 1;
+}
+.pw-eye:hover { color: var(--crimson); }
+
+/* ── Tab navigation ── */
+.prof-tabs {
+  display: flex; gap: 2px; margin-bottom: 20px;
+  background: var(--bg); border-radius: 12px; padding: 4px;
+  border: 1px solid var(--border-soft);
+}
+.ptab {
+  flex: 1; padding: 9px 12px; border-radius: 9px; border: none;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  background: none; color: var(--text-muted);
+  transition: .18s; display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-family: inherit;
+}
+.ptab.active { background: white; color: var(--crimson); box-shadow: 0 2px 8px rgba(27,60,114,0.1); }
+.ptab:not(.active):hover { background: rgba(27,60,114,0.04); color: var(--text); }
+.ptab-count {
+  font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 10px;
+  background: rgba(27,60,114,0.1); color: var(--crimson);
+}
+.ptab-count.unread { background: var(--crimson); color: white; }
+.ptab-pane { display: none; }
+.ptab-pane.active { display: block; }
+
+/* ── Stats summary row ── */
+.art-stats-row {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+  margin-bottom: 20px;
+}
+.asc {
+  background: white; border: 1px solid var(--border-soft);
+  border-radius: 12px; padding: 14px 16px; text-align: center;
+  box-shadow: var(--shadow-sm); transition: .15s;
+}
+.asc:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+.asc-num { font-size: 24px; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+.asc-lbl { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+.asc.published .asc-num { color: #1B6B2B; }
+.asc.pending   .asc-num { color: #1B3C72; }
+.asc.reviewed  .asc-num { color: #1565C0; }
+.asc.rejected  .asc-num { color: #C62828; }
+
+/* ── Alert banners ── */
+.alert-banner {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 13px 16px; border-radius: 10px; margin-bottom: 10px;
+  border: 1px solid; font-size: 13px; line-height: 1.5;
+}
+.alert-banner.revision { background: #FAF5FD; border-color: rgba(142,68,173,0.25); color: #5B2C6F; }
+.alert-banner.rejected  { background: #FFF8F8; border-color: rgba(198,40,40,0.25); color: #7B1A1A; }
+.ab-icon { flex-shrink: 0; margin-top: 1px; }
+.ab-body { flex: 1; min-width: 0; }
+.ab-title { font-weight: 700; margin-bottom: 2px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ab-note { font-size: 11px; opacity: .8; font-style: italic; margin-top: 4px; }
+.ab-actions { margin-top: 8px; }
+
+/* ── Article table ── */
+.art-table { border: 1px solid var(--border-soft); border-radius: 14px; overflow: hidden; background: white; box-shadow: var(--shadow-sm); }
+.at-hdr {
+  display: grid; grid-template-columns: 1fr 80px 114px;
+  padding: 9px 16px; background: var(--bg-soft);
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 10px; font-weight: 700; color: var(--text-light);
+  text-transform: uppercase; letter-spacing: .07em;
+}
+.at-row {
+  display: grid; grid-template-columns: 1fr 80px 114px;
+  padding: 13px 16px; border-bottom: 1px solid var(--border-soft);
+  text-decoration: none; color: inherit; transition: background .15s;
+  align-items: start;
+}
+.at-row:last-child { border-bottom: none; }
+.at-row:hover { background: var(--crimson-glow); }
+.at-title { font-size: 13px; font-weight: 600; color: var(--crimson); line-height: 1.35; }
+.at-title small { display: block; font-size: 11px; color: var(--text-muted); font-weight: 400; margin-top: 2px; }
+.at-sub { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 5px; }
+.at-date { font-size: 11px; color: var(--text-muted); white-space: nowrap; padding-top: 2px; }
+.at-stats { font-size: 11px; color: var(--text-light); display: flex; gap: 8px; }
+.at-stats span { display: flex; align-items: center; gap: 3px; }
+
+/* ── History list ── */
+.hist-card { background: white; border: 1px solid var(--border-soft); border-radius: var(--r); padding: 12px 16px; margin-bottom: 8px; transition: .15s; box-shadow: var(--shadow-sm); }
+.hist-card:hover { box-shadow: var(--shadow); }
+.hist-card a { font-size: 13px; font-weight: 600; color: var(--crimson); }
+.hist-card .hist-time { font-size: 11px; color: var(--text-light); margin-top: 3px; }
+
+/* ── Notifications ── */
+.notif-card {
+  background: white; border: 1px solid var(--border-soft);
+  border-radius: var(--r); padding: 14px 18px;
+  margin-bottom: 10px; box-shadow: var(--shadow-sm); transition: .15s;
+}
+.notif-card.unread { border-left: 3px solid var(--gold); background: #FFFCF0; }
+.notif-card .nc-msg { font-size: 14px; line-height: 1.5; color: var(--text); margin-bottom: 4px; }
+.notif-card .nc-time { font-size: 11px; color: var(--text-light); }
+.notif-card .nc-mark { font-size: 12px; font-weight: 600; color: var(--crimson); margin-left: 12px; }
+
+.empty-state { text-align: center; padding: 48px 20px; color: var(--text-muted); }
+.empty-state .e-icon { margin-bottom: 10px; display: flex; justify-content: center; }
+.empty-state p { font-size: 13px; }
+
+@media(max-width:800px) {
+  .prof-wrap { grid-template-columns: 1fr; padding: 0 20px; }
+  .prof-card { position: static; }
+}
+@media(max-width:600px) {
+  .prof-wrap { padding: 0; margin: 0; gap: 0; overflow-x: hidden; max-width: 100%; }
+  .prof-wrap > * { min-width: 0; }
+
+  /* ── Профайл картыг compact horizontal болго ── */
+  .prof-card {
+    border-radius: 0;
+    border-left: none; border-right: none; border-top: none;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+  }
+  .prof-card-top {
+    padding: 20px 16px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+  }
+  .prof-avatar-wrap { margin-bottom: 0; flex-shrink: 0; }
+  .prof-avatar { width: 64px; height: 64px; font-size: 22px; }
+  .prof-avatar-wrap:hover .prof-avatar,
+  .prof-avatar-wrap:hover img.prof-avatar { filter: none; }
+  .avatar-pencil { width: 20px; height: 20px; font-size: 9px; bottom: 0; right: 0; }
+  .prof-top-info { display: block; flex: 1; min-width: 0; }
+  .prof-name { font-size: 15px; margin-bottom: 2px; }
+  .prof-email { font-size: 11px; margin-bottom: 6px; }
+
+  /* ── Статистикийг хэвтээ row болго ── */
+  .prof-card-body { padding: 12px 16px; }
+  .prof-stats-grid {
+    display: flex; gap: 0;
+    border: 1px solid var(--border-soft);
+    border-radius: 12px; overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .prof-stat-row {
+    flex: 1; min-width: 0; padding: 10px 6px;
+    border-bottom: none;
+    border-right: 1px solid var(--border-soft);
+    flex-direction: column; align-items: center;
+    text-align: center; gap: 2px;
+    display: flex; overflow: hidden;
+  }
+  .prof-stat-row:last-child { border-right: none; }
+  .prof-stat-row .k { font-size: 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; }
+  .prof-stat-row .v { font-size: 13px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; }
+
+  /* ── Action товчнуудыг мөр болго ── */
+  .prof-actions-row {
+    display: flex !important; flex-direction: row !important; gap: 8px;
+    padding: 0 16px 16px !important;
+  }
+  .prof-action-btn {
+    flex: 1; border-radius: 22px;
+    padding: 10px 8px; font-size: 12px;
+  }
+
+  /* ── Агуулгын хэсэг ── */
+  .prof-content-area { padding: 16px 14px; }
+  .notif-card { padding: 12px 14px; border-radius: 14px; }
+  .hist-card { padding: 12px 14px; border-radius: 12px; }
+  .section-title { font-size: 15px; margin-bottom: 14px; }
+
+  /* ── Tab navigation: horizontally scrollable on mobile ── */
+  .prof-tabs {
+    overflow-x: auto; flex-wrap: nowrap; gap: 2px; padding: 3px;
+    border-radius: 10px; scrollbar-width: none;
+  }
+  .prof-tabs::-webkit-scrollbar { display: none; }
+  .ptab { flex: 0 0 auto; white-space: nowrap; font-size: 12px; padding: 8px 10px; border-radius: 8px; gap: 4px; }
+  .ptab-count { font-size: 10px; padding: 1px 5px; }
+
+  /* ── Stats row → 2×2 grid on mobile ── */
+  .art-stats-row { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+  .asc { padding: 12px; }
+  .asc-num { font-size: 20px; }
+
+  /* ── Article table (3-col) → title + status only on mobile ── */
+  .art-table--3col .at-hdr { grid-template-columns: 1fr 100px; }
+  .art-table--3col .at-hdr span:nth-child(2) { display: none; }
+  .art-table--3col .at-row { grid-template-columns: 1fr 100px; }
+  .art-table--3col .at-row > div:nth-child(2) { display: none; }
+  .at-title { font-size: 12px; }
+}
+
+/* ══ DARK MODE ══ */
+body.dark .prof-card { background: #112035; border-color: #1D3450; }
+body.dark .prof-card-body { background: #112035; }
+body.dark .prof-stats-grid { border-color: #1D3450; }
+body.dark .prof-stat-row { border-color: #1D3450; }
+body.dark .prof-stat-row .k { color: #9DC0DB; }
+body.dark .prof-action-btn { border-color: #1D3450; color: #9DC0DB; }
+body.dark .prof-action-btn:hover { background: #162B42; color: #EDF5FF; border-color: #4E90D4; }
+body.dark .hist-card { background: #112035; border-color: #1D3450; }
+body.dark .hist-card a { color: #82BAF0; }
+body.dark .hist-card .hist-time { color: #6A9ABF; }
+body.dark .notif-card { background: #112035; border-color: #1D3450; }
+body.dark .notif-card.unread { background: rgba(78,144,212,0.1); border-left-color: #4E90D4; }
+body.dark .notif-card .nc-msg { color: #EDF5FF; }
+body.dark .notif-card .nc-time { color: #6A9ABF; }
+body.dark .alert-banner.revision { background: rgba(142,68,173,0.1); border-color: rgba(176,127,213,0.25); color: #C8A8E8; }
+body.dark .alert-banner.rejected  { background: rgba(139,26,26,0.15); border-color: rgba(224,85,85,0.25); color: #F09090; }
+body.dark .edit-file-lbl { background: #162B42; border-color: #1D3450; color: #9DC0DB; }
+body.dark .edit-file-lbl:hover { border-color: #4E90D4; background: rgba(78,144,212,0.1); }
+body.dark .prof-tabs { background: #0D1A2B; border-color: #1D3450; }
+body.dark .ptab.active { background: #162B42; color: #82BAF0; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+body.dark .ptab:not(.active):hover { background: rgba(78,144,212,0.08); color: #9DC0DB; }
+body.dark .asc { background: #112035; border-color: #1D3450; }
+body.dark .asc-lbl { color: #6A9ABF; }
+body.dark .asc.published .asc-num { color: #5DB85D; }
+body.dark .asc.pending   .asc-num { color: #82BAF0; }
+body.dark .asc.reviewed  .asc-num { color: #5BA3E8; }
+body.dark .asc.rejected  .asc-num { color: #E05555; }
+body.dark .art-table { background: #112035; border-color: #1D3450; }
+body.dark .at-hdr { background: #0D1A2B; border-color: #1D3450; }
+body.dark .at-row { border-color: #1D3450; }
+body.dark .at-row:hover { background: rgba(78,144,212,0.06); }
+body.dark .at-title { color: #82BAF0; }
+body.dark .at-title small { color: #6A9ABF; }
+body.dark .at-sub .b-blue { background: rgba(78,144,212,0.15); color: #82BAF0; }
+body.dark .at-date { color: #6A9ABF; }
+body.dark .at-stats { color: #4A7A9F; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="prof-wrap">
+  <!-- Зүүн тал: профайл карт -->
+  <div>
+    <div class="prof-card">
+      <div class="prof-card-top">
+        <div class="prof-avatar-wrap" onclick="openEditModal('pic')" title="Зураг солих">
+          {% if user.profile_pic %}
+          <img class="prof-avatar" src="/static/uploads/{{ user.profile_pic }}" alt=""
+               style="object-fit:cover;">
+          {% else %}
+          <div class="prof-avatar">{{ user.full_name[:2].upper() }}</div>
+          {% endif %}
+          <div class="avatar-pencil"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
+        </div>
+        <div class="prof-top-info">
+          <div class="prof-name">{{ user.full_name }}</div>
+          <div class="prof-email">{{ user.email }}</div>
+          <span class="badge b-gold" style="position:relative;display:inline-flex;align-items:center;gap:4px">
+            {% if user.role=='admin' %}
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg> Админ
+            {% elif user.role=='author' %}
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Зохиогч
+            {% else %}
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Уншигч
+            {% endif %}
+          </span>
+        </div>
+      </div>
+      {% if user.bio %}
+      <div style="padding:0 24px 14px;font-size:12px;color:var(--text-muted);line-height:1.6;border-bottom:1px solid var(--border-soft);margin-top:-4px">{{ user.bio }}</div>
+      {% endif %}
+      <div class="prof-card-body">
+        <div class="prof-stats-grid">
+          <div class="prof-stat-row">
+            <span class="k">Байгууллага</span>
+            <span class="v" style="text-align:right;font-size:12px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ user.institution or '—' }}</span>
+          </div>
+          {% if user.phone %}
+          <div class="prof-stat-row">
+            <span class="k">Утас</span>
+            <span class="v" style="font-size:12px;letter-spacing:.5px">{{ user.phone }}</span>
+          </div>
+          {% endif %}
+          <div class="prof-stat-row">
+            <span class="k">Бүртгэлтэй</span>
+            <span class="v" style="font-size:12px">{{ user.created_at[:10] }}</span>
+          </div>
+          {% if user.role in ['author','admin'] %}
+          <div class="prof-stat-row">
+            <span class="k">Нийтлэлүүд</span>
+            <span class="v">{{ articles|length }}</span>
+          </div>
+          {% else %}
+          <div class="prof-stat-row">
+            <span class="k">Татагдсан</span>
+            <span class="v">{{ total_downloads }}</span>
+          </div>
+          {% endif %}
+          <div class="prof-stat-row">
+            <span class="k">Хадгалсан</span>
+            <span class="v">{{ bookmarks|length }}</span>
+          </div>
+        </div>
+
+        <!-- Profile completion bar -->
+        {% set comp_fields = [user.full_name, user.email or user.phone, user.institution, user.bio, user.profile_pic] %}
+        {% set comp_done = comp_fields|select|list|length %}
+        {% if comp_done < 5 %}
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border-soft)">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-bottom:5px">
+            <span>Профайлын бүрэн байдал</span><span style="font-weight:700;color:var(--crimson)">{{ (comp_done / 5 * 100)|int }}%</span>
+          </div>
+          <div style="height:5px;background:var(--bg-soft);border-radius:10px;overflow:hidden">
+            <div style="height:100%;width:{{ (comp_done / 5 * 100)|int }}%;background:linear-gradient(90deg,var(--crimson),var(--gold));border-radius:10px;transition:.4s"></div>
+          </div>
+          <div style="font-size:10px;color:var(--text-light);margin-top:5px">
+            {% if not user.bio %}Намтар нэмэх · {% endif %}{% if not user.profile_pic %}Зураг оруулах · {% endif %}{% if not user.institution %}Байгууллага нэмэх{% endif %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+      <div class="prof-actions-row" style="border-top:1px solid var(--border-soft);padding:16px 24px;display:flex;flex-direction:column;gap:8px">
+        <button onclick="openEditModal()" class="prof-action-btn primary"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> <span data-i18n="prof-edit">Мэдээлэл засах</span></button>
+        <a href="/logout" class="prof-action-btn" style="text-decoration:none"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> <span data-i18n="prof-logout">Системээс гарах</span></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Баруун тал: агуулга -->
+  <section class="prof-content-area">
+
+    {% set notif_count = notifications|length %}
+    {% set unread_notif = notifications|selectattr('read','equalto',0)|list|length %}
+
+    <!-- ── Tab navigation ── -->
+    <div class="prof-tabs">
+      {% if user.role in ['author','admin'] %}
+      <button class="ptab active" id="ptabArticles" onclick="switchPTab('articles',this)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Бүтээлүүд
+        {% if articles %}<span class="ptab-count">{{ articles|length }}</span>{% endif %}
+      </button>
+      {% else %}
+      <button class="ptab active" id="ptabHistory" onclick="switchPTab('history',this)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        Уншилтын түүх
+      </button>
+      {% endif %}
+      <button class="ptab" id="ptabNotifs" onclick="switchPTab('notifs',this)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        Мэдэгдлүүд
+        {% if unread_notif > 0 %}<span class="ptab-count unread">{{ unread_notif }}</span>
+        {% elif notif_count > 0 %}<span class="ptab-count">{{ notif_count }}</span>{% endif %}
+      </button>
+      {% if user.role in ['author','admin'] %}
+      <button class="ptab" id="ptabHistory" onclick="switchPTab('history',this)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        Уншилтын түүх
+      </button>
+      {% endif %}
+      <button class="ptab" id="ptabBookmarks" onclick="switchPTab('bookmarks',this)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        Хадгалсан
+        {% if bookmarks %}<span class="ptab-count">{{ bookmarks|length }}</span>{% endif %}
+      </button>
+    </div>
+
+    <!-- ══ TAB: Бүтээлүүд ══ -->
+    {% if user.role in ['author','admin'] %}
+    <div class="ptab-pane active" id="panArticles">
+
+      {% set pub_cnt  = articles|selectattr('status','equalto','published')|list|length %}
+      {% set pend_cnt = articles|selectattr('status','equalto','pending')|list|length %}
+      {% set rev_cnt  = articles|selectattr('status','equalto','reviewed')|list|length %}
+      {% set rej_cnt  = (rejected_articles|length) + (revision_articles|length) %}
+
+      <!-- Stats row -->
+      <div class="art-stats-row">
+        <div class="asc published">
+          <div class="asc-num">{{ pub_cnt }}</div>
+          <div class="asc-lbl">Нийтлэгдсэн</div>
+        </div>
+        <div class="asc pending">
+          <div class="asc-num">{{ pend_cnt }}</div>
+          <div class="asc-lbl">Хүлээгдэж байна</div>
+        </div>
+        <div class="asc reviewed">
+          <div class="asc-num">{{ rev_cnt }}</div>
+          <div class="asc-lbl">Шинжлэгдсэн</div>
+        </div>
+        <div class="asc rejected">
+          <div class="asc-num">{{ rej_cnt }}</div>
+          <div class="asc-lbl">Татгалзсан/Засвар</div>
+        </div>
+      </div>
+
+      <!-- Action required banners -->
+      {% for a in revision_articles %}
+      <div class="alert-banner revision">
+        <div class="ab-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.57"/></svg></div>
+        <div class="ab-body">
+          <div class="ab-title">{{ a.title_mn }}</div>
+          <div style="font-size:12px;opacity:.8">{{ a.category }} · {{ a.submitted_at[:10] }}</div>
+          {% if a.revision_comment %}<div class="ab-note">Тайлбар: {{ a.revision_comment[:120] }}</div>{% endif %}
+          <div class="ab-actions">
+            <a href="/profile/article/{{ a.id }}" class="btn btn-outline btn-xs" style="color:#6C3483;border-color:rgba(142,68,173,0.3);display:inline-flex;align-items:center;gap:5px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Засварлаад дахин илгээх</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+
+      {% for a in rejected_articles %}
+      <div class="alert-banner rejected">
+        <div class="ab-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+        <div class="ab-body">
+          <div class="ab-title">{{ a.title_mn }}</div>
+          <div style="font-size:12px;opacity:.8">{{ a.category }} · {{ a.submitted_at[:10] }}</div>
+          <div class="ab-actions">
+            <a href="/profile/article/{{ a.id }}" class="btn btn-outline btn-xs" style="color:#C62828;border-color:rgba(198,40,40,0.3);display:inline-flex;align-items:center;gap:5px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Засварлаад дахин илгээх</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+
+      <!-- Article table -->
+      {% set normal_arts = articles|selectattr('status','ne','rejected')|selectattr('status','ne','revision')|list %}
+      {% if normal_arts %}
+      <div class="art-table art-table--3col">
+        <div class="at-hdr">
+          <span>Гарчиг</span>
+          <span>Огноо</span>
+          <span>Байдал</span>
+        </div>
+        {% for a in normal_arts %}
+        <a href="/profile/article/{{ a.id }}" class="at-row">
+          <div>
+            <div class="at-title">{{ a.title_mn }}</div>
+            <div class="at-sub">
+              <span class="badge b-blue" style="font-size:10px">{{ a.category }}</span>
+              {% if a.status == 'published' %}
+              <div class="at-stats">
+                <span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> {{ a.views }}</span>
+                <span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> {{ a.downloads }}</span>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="at-date">{{ a.submitted_at[:10] }}</div>
+          <div>
+            <span class="status-{{ a.status }}" style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap">
+              {% if a.status=='published' %}<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Нийтлэгдсэн
+              {% elif a.status=='pending' %}<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Хүлээгдэж байна
+              {% elif a.status=='reviewed' %}<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg> Шинжлэгдсэн
+              {% endif %}
+            </span>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="e-icon"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-light)"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <p>Илгээсэн бүтээл байхгүй байна.</p>
+        <a href="/submit" class="btn btn-red" style="margin-top:14px;display:inline-flex">✦ Бүтээл илгээх</a>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- ══ TAB: Мэдэгдлүүд ══ -->
+    <div class="ptab-pane" id="panNotifs">
+      {% if notifications %}
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <span style="font-size:13px;color:var(--text-muted)">{{ notif_count }} мэдэгдэл</span>
+        <a href="/profile/notifications/clear" onclick="return confirm('Бүх мэдэгдлийг устгах уу?')"
+           class="btn btn-outline btn-xs" style="color:var(--crimson);border-color:rgba(27,60,114,0.2);display:inline-flex;align-items:center;gap:5px">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Бүгдийг устгах
+        </a>
+      </div>
+      {% for n in notifications %}
+      <div class="notif-card {% if not n.read %}unread{% endif %}">
+        <div style="display:flex;align-items:flex-start;gap:10px">
+          <div style="flex:1">
+            <div class="nc-msg">{{ n.message }}</div>
+            <div class="nc-time">
+              {{ n.created_at[:16] }}
+              {% if not n.read %}<a href="/profile/notifications/read/{{ n.id }}" class="nc-mark">✓ Уншсан</a>{% endif %}
+            </div>
+          </div>
+          <a href="/profile/notifications/delete/{{ n.id }}" title="Устгах"
+             style="color:var(--text-light);line-height:1;padding:4px 6px;border-radius:6px;transition:.15s;text-decoration:none;flex-shrink:0;display:flex;align-items:center"
+             onmouseover="this.style.color='var(--crimson)';this.style.background='var(--crimson-glow)'"
+             onmouseout="this.style.color='var(--text-light)';this.style.background=''"
+             onclick="return confirm('Устгах уу?')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></a>
+        </div>
+      </div>
+      {% endfor %}
+      {% else %}
+      <div class="empty-state">
+        <div class="e-icon" style="font-size:40px">🔔</div>
+        <p>Мэдэгдэл байхгүй байна.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- ══ TAB: Уншилтын түүх ══ -->
+    <div class="ptab-pane {% if user.role == 'reader' %}active{% endif %}" id="panHistory">
+      {% if read_history or download_history %}
+      <div style="font-size:13px;font-weight:700;color:var(--text-muted);margin-bottom:12px;display:flex;align-items:center;gap:6px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        Үзсэн бүтээлүүд
+      </div>
+      {% if read_history %}
+        {% for h in read_history %}
+        <div class="hist-card">
+          <a href="/article/{{ h.id }}">{{ h.title_mn }}</a>
+          <div class="hist-time">{{ h.viewed_at[:16] }}</div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state" style="padding:24px 0"><p>Уншсан бүтээл байхгүй байна.</p></div>
+      {% endif %}
+      {% if download_history %}
+      <div style="font-size:13px;font-weight:700;color:var(--text-muted);margin:20px 0 12px;display:flex;align-items:center;gap:6px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Татсан бүтээлүүд
+      </div>
+        {% for h in download_history %}
+        <div class="hist-card">
+          <a href="/article/{{ h.id }}">{{ h.title_mn }}</a>
+          <div class="hist-time">{{ h.downloaded_at[:16] }}</div>
+        </div>
+        {% endfor %}
+      {% endif %}
+      {% else %}
+      <div class="empty-state">
+        <div class="e-icon"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-light)"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+        <p>Уншилтын түүх байхгүй байна.</p>
+        <a href="/archive" class="btn btn-outline btn-sm" style="margin-top:14px;display:inline-flex">Архив үзэх</a>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- ══ TAB: Хадгалсан нийтлэлүүд ══ -->
+    <div class="ptab-pane" id="panBookmarks">
+      {% if bookmarks %}
+      <div class="art-table">
+        <div class="at-hdr" style="grid-template-columns:1fr 82px">
+          <span>Нийтлэл</span><span>Хадгалсан</span>
+        </div>
+        {% for b in bookmarks %}
+        <div class="at-row" style="grid-template-columns:1fr 82px;position:relative;padding-right:44px">
+          <div>
+            <a href="/article/{{ b.id }}" class="at-title" style="display:block">{{ b.title_mn }}</a>
+            <div class="at-sub">
+              <span class="badge b-blue" style="font-size:10px">{{ b.category }}</span>
+              <div class="at-stats">
+                <span>{{ b.author_name }}</span>
+                <span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> {{ b.views }}</span>
+                <span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> {{ b.downloads }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="at-date" style="padding-top:2px">{{ b.saved_at[:10] }}</div>
+          <button onclick="removeBookmark({{ b.id }},this)" title="Хадгалсанаас хасах"
+            style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-light);padding:6px;border-radius:8px;transition:.15s;display:flex;align-items:center"
+            onmouseover="this.style.color='var(--crimson)';this.style.background='var(--crimson-glow)'"
+            onmouseout="this.style.color='var(--text-light)';this.style.background=''">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><line x1="4" y1="4" x2="20" y2="20" style="stroke:currentColor"/></svg>
+          </button>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="e-icon"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-light)"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></div>
+        <p>Хадгалсан нийтлэл байхгүй байна.</p>
+        <a href="/archive" class="btn btn-outline btn-sm" style="margin-top:14px;display:inline-flex">Нийтлэл харах</a>
+      </div>
+      {% endif %}
+    </div>
+
+  </section>
+</div>
+
+<!-- Мэдээлэл засах modal -->
+<div class="overlay" id="editModal" onclick="if(event.target===this)closeEditModal()">
+  <div class="modal" style="max-width:480px;width:100%">
+    <div class="modal-h">
+      <h3>✏ Мэдээлэл засах</h3>
+      <button class="modal-close" onclick="closeEditModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-b">
+      <div class="tab-row">
+        <button class="tab-btn active" onclick="switchEditTab('info')" id="tabEditInfo">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Мэдээлэл</span>
+        </button>
+        <button class="tab-btn" onclick="switchEditTab('pw')" id="tabEditPw">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Нууц үг</span>
+        </button>
+        <button class="tab-btn" onclick="switchEditTab('phone')" id="tabEditPhone">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.08 6.08l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span>Утас</span>
+        </button>
+        <button class="tab-btn" onclick="switchEditTab('security')" id="tabEditSecurity">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Аюулгүй</span>
+        </button>
+      </div>
+
+      <form method="POST" action="/profile/update" enctype="multipart/form-data">
+
+        <!-- Мэдээлэл таб -->
+        <div id="editInfoSection">
+          <div class="form-group" style="margin-top:16px">
+            <label>Бүтэн нэр</label>
+            <input class="form-control" name="full_name" value="{{ user.full_name }}" placeholder="Бүтэн нэр">
+          </div>
+          <div class="form-group">
+            <label>Байгууллага</label>
+            <input class="form-control" name="institution" value="{{ user.institution or '' }}" placeholder="Байгууллагын нэр">
+          </div>
+          <div class="form-group">
+            <label>Намтар / Bio <span style="font-size:11px;color:var(--text-light);font-weight:400">(заавал биш)</span></label>
+            <textarea class="form-control" name="bio" rows="3" placeholder="Танилцуулга, судалгааны чиглэл..." style="resize:vertical;min-height:72px">{{ user.bio or '' }}</textarea>
+          </div>
+          <div class="form-group">
+            <label>Профайл зураг</label>
+            <label class="edit-file-lbl" for="editPicInput">
+              <span style="display:flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg> Зураг сонгох</span>
+              <span id="editFileName">Сонгоогүй</span>
+            </label>
+            <input type="file" id="editPicInput" name="profile_pic" accept="image/*" style="display:none"
+                   onchange="document.getElementById('editFileName').textContent=this.files[0]?this.files[0].name:'Сонгоогүй'">
+          </div>
+        </div>
+
+        <!-- Нууц үг таб -->
+        <div id="editPwSection" style="display:none">
+
+          <!-- Алхам A: Одоогийн нууц үгээр солих -->
+          <div id="pwStepA" style="margin-top:16px">
+            <div class="form-group">
+              <label>Одоогийн нууц үг</label>
+              <div class="pw-wrap">
+                <input type="password" class="form-control" name="current_password" placeholder="••••••••" id="pwCur">
+                <button type="button" class="pw-eye" onclick="togglePw('pwCur',this)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Шинэ нууц үг</label>
+              <div class="pw-wrap">
+                <input type="password" class="form-control" name="new_password" placeholder="••••••••" id="pwNew">
+                <button type="button" class="pw-eye" onclick="togglePw('pwNew',this)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Шинэ нууц үг давтах</label>
+              <div class="pw-wrap">
+                <input type="password" class="form-control" name="confirm_password" placeholder="••••••••" id="pwConf">
+                <button type="button" class="pw-eye" onclick="togglePw('pwConf',this)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              </div>
+            </div>
+            <div style="text-align:right;margin-top:-4px;margin-bottom:4px">
+              <a onclick="showPwStep('B')" style="font-size:12px;color:var(--crimson);cursor:pointer;text-decoration:underline">Нууц үгээ мартсан уу?</a>
+            </div>
+          </div>
+
+          <!-- Алхам B: И-мэйл оруулах -->
+          <div id="pwStepB" style="display:none;margin-top:16px">
+            <div id="pwAlertB" class="alert alert-err" style="display:none"></div>
+            <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;line-height:1.6">
+              Бүртгэлтэй и-мэйл хаягт нэг удаагийн баталгаажуулах код илгээнэ.
+            </p>
+            <div class="form-group">
+              <label>И-мэйл хаяг</label>
+              <input class="form-control" type="email" id="resetEmail" placeholder="таны@gmail.com">
+            </div>
+            <button type="button" class="form-submit" onclick="sendResetCode()" id="sendCodeBtn" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> Код илгээх</button>
+            <div style="text-align:center">
+              <a class="back-btn" onclick="showPwStep('A')">Буцах</a>
+            </div>
+          </div>
+
+          <!-- Алхам C: Код + шинэ нууц үг -->
+          <div id="pwStepC" style="display:none;margin-top:16px">
+            <div id="pwAlertC" class="alert alert-err" style="display:none"></div>
+            <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;line-height:1.6">
+              И-мэйлд ирсэн 6 оронтой кодоо оруулна уу.
+              <span id="codeTimer" style="color:var(--crimson);font-weight:600"></span>
+            </p>
+            <div class="form-group">
+              <label>Баталгаажуулах код</label>
+              <input class="form-control" id="resetCode" placeholder="123456" maxlength="6"
+                     style="font-size:22px;letter-spacing:8px;text-align:center;font-weight:700"
+                     oninput="this.value=this.value.replace(/\D/g,'')">
+            </div>
+            <div class="form-group">
+              <label>Шинэ нууц үг</label>
+              <div class="pw-wrap">
+                <input type="password" class="form-control" id="resetNewPw" placeholder="••••••••">
+                <button type="button" class="pw-eye" onclick="togglePw('resetNewPw',this)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Нууц үг давтах</label>
+              <div class="pw-wrap">
+                <input type="password" class="form-control" id="resetConfPw" placeholder="••••••••">
+                <button type="button" class="pw-eye" onclick="togglePw('resetConfPw',this)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              </div>
+            </div>
+            <button type="button" class="form-submit" onclick="verifyResetCode()">✓ Нууц үг солих</button>
+            <div style="text-align:center">
+              <a class="back-btn" onclick="showPwStep('B')">Код дахин авах</a>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Утасны дугаар таб -->
+        <div id="editPhoneSection" style="display:none">
+          <div id="phoneAlert" class="alert alert-err" style="display:none;margin-top:12px"></div>
+
+          <!-- Одоогийн утас харуулах -->
+          <div style="margin-top:16px;padding:14px 16px;background:var(--bg);border:1px solid var(--border-soft);border-radius:var(--r);margin-bottom:14px">
+            <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Одоогийн утас</div>
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <div style="display:flex;align-items:center;gap:8px">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:{% if user.phone %}var(--crimson){% else %}var(--text-light){% endif %}"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.08 6.08l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <span id="currentPhoneDisplay" style="font-weight:600;font-size:14px">{{ user.phone if user.phone else 'Холбоогүй' }}</span>
+              </div>
+              {% if user.phone %}
+              <button type="button" onclick="confirmPhoneRemove()" style="font-size:11px;color:var(--crimson);background:none;border:none;cursor:pointer;padding:3px 8px;border-radius:5px;transition:.15s" onmouseover="this.style.background='var(--crimson-glow)'" onmouseout="this.style.background=''">Салгах</button>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Алхам 1: Шинэ дугаар оруулах -->
+          <div id="phoneStep1">
+            <div class="form-group">
+              <label>{{ 'Шинэ утасны дугаар' if user.phone else 'Утасны дугаар холбох' }}</label>
+              <input class="form-control" type="tel" id="newPhoneInput" placeholder="99001122" maxlength="12"
+                     oninput="this.value=this.value.replace(/[^\d\s\-]/g,'')">
+            </div>
+            <button type="button" class="form-submit" onclick="phoneStep1Submit()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              Баталгаажуулах код авах
+            </button>
+            {% if user.email %}
+            <p style="font-size:11px;color:var(--text-muted);margin-top:8px;text-align:center">Код {{ user.email }} хаяг руу илгээгдэнэ</p>
+            {% endif %}
+          </div>
+
+          <!-- Алхам 2: Код оруулах -->
+          <div id="phoneStep2" style="display:none">
+            <div id="phoneDemoBox" style="display:none;padding:10px 16px;background:rgba(78,144,212,0.1);border:1px dashed var(--gold);border-radius:var(--r);margin-bottom:12px;text-align:center">
+              <div style="font-size:10px;color:var(--text-muted);margin-bottom:3px">Туршилтын горим — код:</div>
+              <div id="phoneDemoCode" style="font-size:22px;font-weight:800;letter-spacing:8px;color:var(--crimson);font-family:monospace"></div>
+            </div>
+            <div class="form-group">
+              <label>Баталгаажуулах код</label>
+              <input class="form-control" id="phoneCodeInput" type="text" maxlength="6"
+                     placeholder="○ ○ ○ ○ ○ ○"
+                     style="font-size:22px;text-align:center;letter-spacing:10px;font-family:monospace"
+                     oninput="this.value=this.value.replace(/\D/g,'')">
+            </div>
+            <button type="button" class="form-submit" onclick="phoneStep2Submit()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px"><polyline points="20 6 9 17 4 12"/></svg>
+              Баталгаажуулж хадгалах
+            </button>
+            <div style="text-align:center;margin-top:8px">
+              <a onclick="document.getElementById('phoneStep1').style.display='';document.getElementById('phoneStep2').style.display='none'" style="font-size:12px;color:var(--text-muted);cursor:pointer">← Буцах</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Аюулгүй байдал таб -->
+        <div id="editSecuritySection" style="display:none">
+          <div style="margin-top:16px">
+
+            <!-- Бүртгэлтэй холбоо барих хэрэгсэл -->
+            <div style="margin-bottom:14px">
+              <div style="font-size:11px;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Холбогдсон данс</div>
+              <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg);border:1px solid var(--border-soft);border-radius:var(--r);margin-bottom:8px">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:{% if user.email %}#2D7D32{% else %}var(--text-light){% endif %}"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:12px;font-weight:600">Gmail хаяг</div>
+                  <div style="font-size:11px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ user.email or 'Холбоогүй' }}</div>
+                </div>
+                {% if user.email %}<span style="font-size:10px;padding:2px 8px;border-radius:8px;background:#E8F5E9;color:#1B6B2B;font-weight:700">✓ Холбогдсон</span>{% endif %}
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg);border:1px solid var(--border-soft);border-radius:var(--r)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:{% if user.phone %}#2D7D32{% else %}var(--text-light){% endif %}"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.08 6.08l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <div style="flex:1">
+                  <div style="font-size:12px;font-weight:600">Утасны дугаар</div>
+                  <div style="font-size:11px;color:var(--text-muted)">{{ user.phone if user.phone else 'Холбоогүй' }}</div>
+                </div>
+                {% if user.phone %}<span style="font-size:10px;padding:2px 8px;border-radius:8px;background:#E8F5E9;color:#1B6B2B;font-weight:700">✓ Холбогдсон</span>
+                {% else %}<button type="button" onclick="switchEditTab('phone')" style="font-size:10px;padding:2px 8px;border-radius:8px;background:var(--crimson-glow);color:var(--crimson);border:none;cursor:pointer;font-weight:600">+ Холбох</button>{% endif %}
+              </div>
+            </div>
+
+            <!-- Сүүлийн нэвтрэлт -->
+            <div style="margin-bottom:14px">
+              <div style="font-size:11px;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Нэвтрэлтийн мэдээлэл</div>
+              <div style="padding:10px 14px;background:var(--bg);border:1px solid var(--border-soft);border-radius:var(--r)">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <span style="font-size:12px;color:var(--text-muted)">Сүүлд нэвтэрсэн</span>
+                  <span style="font-size:12px;font-weight:600">{{ user.last_login[:16] if user.last_login else 'Мэдээлэл байхгүй' }}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+                  <span style="font-size:12px;color:var(--text-muted)">Бүртгэлтэй огноо</span>
+                  <span style="font-size:12px;font-weight:600">{{ user.created_at[:10] }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Аюулгүй байдлын үйлдлүүд -->
+            <div>
+              <div style="font-size:11px;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Үйлдлүүд</div>
+              <button type="button" onclick="logoutAll()" class="prof-action-btn" style="width:100%;justify-content:flex-start;gap:10px;margin-bottom:8px;color:#C62828;border-color:rgba(198,40,40,0.2)" onmouseover="this.style.background='rgba(198,40,40,0.06)'" onmouseout="this.style.background=''">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Бүх сессээс гарах
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" id="editFormSubmit" class="form-submit" style="margin-top:20px;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Хадгалах</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+/* ── Profile tab switcher ── */
+function switchPTab(name, btn) {
+  document.querySelectorAll('.ptab-pane').forEach(function(p) { p.classList.remove('active'); });
+  document.querySelectorAll('.ptab').forEach(function(b) { b.classList.remove('active'); });
+  var key = name.charAt(0).toUpperCase() + name.slice(1);
+  var pane = document.getElementById('pan' + key);
+  if (pane) pane.classList.add('active');
+  if (btn) btn.classList.add('active');
+  history.replaceState(null, '', location.pathname + (name !== 'articles' ? '?tab=' + name : ''));
+}
+
+/* Restore tab from URL or default ── */
+(function() {
+  var tab = new URLSearchParams(location.search).get('tab');
+  if (tab) {
+    var btn = document.querySelector('.ptab[onclick*="\'' + tab + '\'"]');
+    if (btn) switchPTab(tab, btn);
+  }
+})();
+
+if (new URLSearchParams(location.search).get('edit') === '1') {
+  document.addEventListener('DOMContentLoaded', function() { openEditModal(); });
+}
+
+function openEditModal(tab) {
+  document.getElementById('editModal').classList.add('show');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('resetEmail').value = {{ user.email | tojson }};
+  if (tab === 'pic') {
+    switchEditTab('info');
+    setTimeout(function() {
+      document.getElementById('editPicInput').click();
+    }, 200);
+  }
+}
+function closeEditModal() {
+  document.getElementById('editModal').classList.remove('show');
+  document.body.style.overflow = '';
+  if (_timerInterval) clearInterval(_timerInterval);
+}
+function switchEditTab(tab) {
+  var tabs = ['info','pw','phone','security'];
+  var sections = {info:'editInfoSection',pw:'editPwSection',phone:'editPhoneSection',security:'editSecuritySection'};
+  var btns = {info:'tabEditInfo',pw:'tabEditPw',phone:'tabEditPhone',security:'tabEditSecurity'};
+  tabs.forEach(function(t) {
+    document.getElementById(sections[t]).style.display = t === tab ? '' : 'none';
+    document.getElementById(btns[t]).classList.toggle('active', t === tab);
+  });
+  var submitBtn = document.getElementById('editFormSubmit');
+  submitBtn.style.display = (tab === 'info' || tab === 'pw') ? '' : 'none';
+  if (tab === 'pw') showPwStep('A');
+  if (tab === 'phone') {
+    document.getElementById('phoneAlert').style.display = 'none';
+    document.getElementById('phoneStep1').style.display = '';
+    document.getElementById('phoneStep2').style.display = 'none';
+  }
+}
+
+/* ── Нууц үг 3 алхамт ── */
+function showPwStep(step) {
+  ['A','B','C'].forEach(function(s) {
+    document.getElementById('pwStep'+s).style.display = 'none';
+  });
+  document.getElementById('pwStep'+step).style.display = '';
+  document.getElementById('editFormSubmit').style.display = step === 'A' ? '' : 'none';
+  ['pwAlertB','pwAlertC'].forEach(function(id) {
+    var el = document.getElementById(id); if (el) el.style.display = 'none';
+  });
+}
+
+function sendResetCode() {
+  var email = document.getElementById('resetEmail').value.trim();
+  var al = document.getElementById('pwAlertB');
+  if (!email) { showPwAlert(al, 'И-мэйл хаягаа оруулна уу.'); return; }
+  var btn = document.getElementById('sendCodeBtn');
+  btn.innerHTML = '...'; btn.disabled = true;
+  fetch('/profile/reset-send', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({email: email})
+  }).then(function(r) { return r.json(); }).then(function(d) {
+    if (d.success) {
+      showPwStep('C');
+      startCodeTimer(300);
+    } else {
+      showPwAlert(al, d.error || 'Алдаа гарлаа.');
+      btn.innerHTML = _MAIL_SVG + ' Код илгээх'; btn.disabled = false;
+    }
+  }).catch(function() {
+    showPwAlert(al, 'Сервертэй холбогдох боломжгүй.');
+    btn.innerHTML = _MAIL_SVG + ' Код илгээх'; btn.disabled = false;
+  });
+}
+
+var _timerInterval = null;
+function startCodeTimer(seconds) {
+  if (_timerInterval) clearInterval(_timerInterval);
+  var el = document.getElementById('codeTimer');
+  function tick() {
+    if (seconds <= 0) {
+      clearInterval(_timerInterval);
+      el.textContent = '(Хугацаа дууссан)';
+      return;
+    }
+    var m = Math.floor(seconds / 60), s = seconds % 60;
+    el.textContent = '(' + m + ':' + (s < 10 ? '0' : '') + s + ' үлдсэн)';
+    seconds--;
+  }
+  tick();
+  _timerInterval = setInterval(tick, 1000);
+}
+
+function verifyResetCode() {
+  var code   = document.getElementById('resetCode').value.trim();
+  var newPw  = document.getElementById('resetNewPw').value;
+  var confPw = document.getElementById('resetConfPw').value;
+  var al = document.getElementById('pwAlertC');
+  if (!code || !newPw || !confPw) { showPwAlert(al, 'Бүх талбарыг бөглөнө үү.'); return; }
+  fetch('/profile/reset-verify', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({code: code, new_password: newPw, confirm_password: confPw})
+  }).then(function(r) { return r.json(); }).then(function(d) {
+    if (d.success) {
+      closeEditModal();
+      if (typeof showToast === 'function') showToast('✓ Нууц үг амжилттай солигдлоо.');
+    } else {
+      showPwAlert(al, d.error || 'Алдаа гарлаа.');
+    }
+  }).catch(function() { showPwAlert(al, 'Сервертэй холбогдох боломжгүй.'); });
+}
+
+function showPwAlert(el, msg) {
+  el.className = 'alert alert-err';
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+var _EYE_OPEN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+var _EYE_OFF  = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+var _MAIL_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>';
+
+function togglePw(id, btn) {
+  var inp = document.getElementById(id);
+  if (inp.type === 'password') { inp.type = 'text'; btn.innerHTML = _EYE_OFF; }
+  else { inp.type = 'password'; btn.innerHTML = _EYE_OPEN; }
+}
+
+/* ── Phone change ── */
+var _pendingPhone = '';
+function phoneStep1Submit() {
+  var ph = document.getElementById('newPhoneInput').value.trim().replace(/[\s\-]/g,'');
+  var al = document.getElementById('phoneAlert');
+  if (!ph || !/^\d{8,}$/.test(ph)) { showPwAlert(al, 'Зөв утасны дугаар оруулна уу.'); return; }
+  _pendingPhone = ph;
+  al.style.display = 'none';
+  fetch('/profile/phone/send-code', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({phone: ph})
+  }).then(function(r){ return r.json(); }).then(function(d) {
+    if (!d.success) { showPwAlert(al, d.error || 'Алдаа гарлаа.'); return; }
+    document.getElementById('phoneStep1').style.display = 'none';
+    document.getElementById('phoneStep2').style.display = '';
+    document.getElementById('phoneCodeInput').value = '';
+    var demo = document.getElementById('phoneDemoBox');
+    var demoC = document.getElementById('phoneDemoCode');
+    if (d.demo_code) { demo.style.display = 'block'; demoC.textContent = d.demo_code; }
+    else { demo.style.display = 'none'; }
+  }).catch(function(){ showPwAlert(al, 'Сервертэй холбогдох боломжгүй.'); });
+}
+
+function phoneStep2Submit() {
+  var code = document.getElementById('phoneCodeInput').value.trim();
+  var al = document.getElementById('phoneAlert');
+  if (!code || code.length !== 6) { showPwAlert(al, '6 оронтой кодоо оруулна уу.'); return; }
+  fetch('/profile/phone/verify', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({code: code, phone: _pendingPhone})
+  }).then(function(r){ return r.json(); }).then(function(d) {
+    if (d.success) {
+      closeEditModal();
+      if (typeof showToast === 'function') showToast('✓ Утасны дугаар амжилттай холбогдлоо.');
+      setTimeout(function(){ location.reload(); }, 1200);
+    } else { showPwAlert(al, d.error || 'Алдаа гарлаа.'); }
+  }).catch(function(){ showPwAlert(al, 'Сервертэй холбогдох боломжгүй.'); });
+}
+
+function confirmPhoneRemove() {
+  if (!confirm('Утасны дугаарыг профайлаас салгах уу?')) return;
+  fetch('/profile/phone/remove', { method: 'POST' })
+    .then(function(r){ return r.json(); }).then(function(d) {
+      if (d.success) { location.reload(); }
+      else { alert(d.error || 'Алдаа гарлаа.'); }
+    });
+}
+
+/* ── Logout all sessions ── */
+function logoutAll() {
+  if (!confirm('Бүх сессээс гарах уу?')) return;
+  fetch('/profile/logout-all', { method: 'POST' })
+    .then(function(){ location.href = '/'; });
+}
+
+/* ── Bookmark remove ── */
+function removeBookmark(articleId, btn) {
+  fetch('/api/bookmarks/toggle', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({article_id: articleId})
+  }).then(function(r){ return r.json(); }).then(function(d) {
+    if (d.success && !d.bookmarked) {
+      var row = btn.closest('.at-row');
+      if (row) { row.style.opacity = '0'; row.style.transition = '.3s'; setTimeout(function(){ row.remove(); }, 300); }
+    }
+  });
+}
+</script>
+{% endblock %}

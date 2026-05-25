@@ -1,0 +1,491 @@
+{% extends 'base.html' %}
+{% block title %}Нүүр хуудас{% endblock %}
+
+{% block head %}
+<style>
+/* ══════════════════════════════════════════════
+   БААТАР ХЭСЭГ — Хуудасны эхний том зураг хэсэг
+   Цэнхэр градиент дэвсгэр + SVG дүрс хээтэй
+══════════════════════════════════════════════ */
+.hero {
+  background: linear-gradient(160deg, #0C1E40 0%, var(--crimson) 45%, #1E3D7A 100%);
+  padding: 64px 64px 56px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+/* Дэвсгэрийн хээ — SVG дугуй хэв маяг */
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+}
+/* Агуулгыг дэвсгэрийн дээр гаргах */
+.hero-inner { position: relative; z-index: 1; max-width: 700px; margin: 0 auto; }
+
+/* Баатар хэсгийн гарчиг */
+.hero h2 {
+  font-family: 'Noto Serif', 'Noto Sans', Georgia, serif;
+  font-size: 34px; font-weight: 800;
+  color: white; margin-bottom: 14px;
+  line-height: 1.25; letter-spacing: .3px;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.2);
+}
+/* Баатар хэсгийн тайлбар текст */
+.hero p {
+  font-size: 15px; color: rgba(255,255,255,0.82);
+  margin-bottom: 28px; line-height: 1.7;
+}
+
+/* ══ ХАЙЛТЫН ХЭСЭГ ══ */
+/* Хайлтын оролтын хавтас — шилэн эффекттэй */
+.search-wrap {
+  max-width: 540px; margin: 0 auto 36px;
+  background: rgba(255,255,255,0.12);
+  border-radius: 50px; padding: 6px;
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+/* Хайлтын оролт + товч хосолсон мөр */
+.search-inner {
+  display: flex; background: white;
+  border-radius: 44px; overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+}
+.search-inner input {
+  flex: 1; border: none; outline: none;
+  padding: 14px 22px; font-size: 14px;
+  color: var(--text); background: transparent;
+  font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif;
+}
+.search-inner input::placeholder { color: var(--text-light); }
+.search-inner button {
+  background: linear-gradient(135deg, var(--crimson), var(--crimson-light));
+  border: none; padding: 12px 26px;
+  cursor: pointer; color: white;
+  font-weight: 700; font-size: 13px;
+  border-radius: 44px; margin: 3px;
+  transition: .2s; font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif;
+  box-shadow: 0 4px 14px rgba(27,60,114,0.4);
+}
+.search-inner button:hover { filter: brightness(1.1); }
+
+/* ══ СТАТИСТИК ТООЛУУР ══ */
+.hero-stats {
+  display: flex; gap: 0;
+  justify-content: center;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.13);
+  border-radius: 50px; overflow: hidden;
+  max-width: 420px; margin: 0 auto;
+  backdrop-filter: blur(6px);
+}
+.hstat {
+  flex: 1; padding: 11px 6px; text-align: center;
+  border-right: 1px solid rgba(255,255,255,0.1);
+}
+.hstat:last-child { border-right: none; }
+.hstat .num {
+  font-size: 20px; font-weight: 800;
+  color: var(--gold-light);
+  line-height: 1; margin-bottom: 3px;
+  display: block; letter-spacing: -.3px;
+}
+.hstat .lbl {
+  font-size: 8.5px; color: rgba(255,255,255,0.5);
+  text-transform: uppercase; letter-spacing: .8px;
+  font-weight: 600;
+}
+
+/* ══════════════════════════════════════════════
+   ҮНДСЭН АГУУЛГА — Хоёр баганатай layout
+   Зүүн: өгүүлэлийн жагсаалт | Баруун: хажуугийн самбар
+══════════════════════════════════════════════ */
+.main-wrap {
+  display: grid; grid-template-columns: 1fr 300px;
+  gap: 28px; padding: 32px 64px;
+}
+
+/* ══ ӨГҮҮЛЛИЙН КАРТ (НОМ ХЭЛБЭР) ══ */
+/* Нэг өгүүллийн карт — зүүн талд номын хавтас, баруунд агуулга */
+.art-card {
+  display: flex; gap: 20px;
+  background: white;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--rl);
+  padding: 18px 20px 18px 18px;
+  margin-bottom: 16px;
+  transition: .25s;
+  box-shadow: var(--shadow-sm);
+  text-decoration: none; color: inherit;
+}
+/* Гар хөдлөхөд хөнгөн өргөх эффект */
+.art-card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+  border-color: rgba(27,60,114,0.2);
+}
+
+/* ── Номын хавтас хэсэг ── */
+.book-cover {
+  flex-shrink: 0; width: 96px; height: 136px;
+  border-radius: 4px 6px 6px 4px;
+  overflow: hidden; position: relative;
+  background: linear-gradient(160deg, var(--crimson-dark) 0%, var(--crimson) 60%, #1E3D7A 100%);
+  /* Номын хажуу, сүүдрийн эффект */
+  box-shadow: 3px 3px 10px rgba(0,0,0,0.18), -2px 0 0 rgba(0,0,0,0.1), inset -3px 0 6px rgba(0,0,0,0.12);
+  display: flex; align-items: center; justify-content: center;
+}
+.book-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Хавтас зураг байхгүй үед харагдах орлуулах хэсэг */
+.book-cover-ph {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 10px; text-align: center; width: 100%;
+}
+.book-cover-ph .bc-logo {
+  font-size: 9px; font-weight: 800; color: #A8D4FF;
+  letter-spacing: 1.2px; margin-bottom: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.3); padding-bottom: 6px; width: 100%;
+}
+.book-cover-ph .bc-title {
+  font-size: 10px; color: rgba(255,255,255,0.88);
+  line-height: 1.4; font-weight: 600;
+  /* 4 мөрөөс хэтэрсэн бол "..." харуулна */
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+/* Номын нуруу — зүүн талын хар зураас */
+.book-cover::before {
+  content: ''; position: absolute; top: 0; left: 0; bottom: 0;
+  width: 7px;
+  background: linear-gradient(to right, rgba(0,0,0,0.28), rgba(0,0,0,0.06));
+  z-index: 1;
+}
+
+/* ── Номын агуулга хэсэг (гарчиг, хураангуй, зохиогч) ── */
+.book-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+/* Шошго/Badge мөр (ангилал, дугаар, он) */
+.art-meta { display: flex; gap: 5px; margin-bottom: 8px; flex-wrap: wrap; align-items: center; }
+.book-body h3 {
+  font-size: 15px; font-weight: 700; line-height: 1.5;
+  margin-bottom: 4px; color: var(--text);
+}
+/* Гар хөдлөхөд гарчгийн өнгө өөрчлөгдөнө */
+.art-card:hover .book-body h3 { color: var(--crimson); }
+/* Англи гарчиг — налуу жижиг текст */
+.book-body .en-title { font-size: 11px; color: var(--text-light); font-style: italic; margin-bottom: 8px; }
+/* Хураангуй — 3 мөрт хязгаарлана */
+.book-body .abstract {
+  font-size: 12px; color: var(--text-muted);
+  line-height: 1.65; margin-bottom: 10px; flex: 1;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+/* Доод хэсэг: зохиогч + үйлдлийн товчнууд */
+.art-foot {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  font-size: 11px; color: var(--text-light);
+  border-top: 1px solid var(--border-soft); padding-top: 10px; margin-top: auto;
+}
+.art-author { font-weight: 500; color: var(--text-muted); }
+.art-acts { display: flex; gap: 6px; }
+/* Үзэх / Татах товч */
+.act-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: none; border: 1.5px solid var(--border);
+  padding: 4px 11px; border-radius: 12px;
+  cursor: pointer; color: var(--text-muted);
+  font-size: 11px; font-weight: 600; transition: .2s;
+  font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif;
+  text-decoration: none;
+}
+.act-btn:hover { border-color: var(--crimson); color: var(--crimson); background: var(--crimson-glow); }
+/* PDF татах товч — цэнхэр өнгөтэй */
+.act-btn.dl {
+  background: linear-gradient(135deg, var(--crimson), var(--crimson-light));
+  color: white; border-color: transparent;
+  box-shadow: 0 2px 8px rgba(27,60,114,0.2);
+}
+.act-btn.dl:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+/* ══ ХАЖУУГИЙН САМБАР ══ */
+/* Баруун талын самбарын картнуудад хэрэглэгдэх нийтлэг загвар */
+.scard {
+  background: white; border: 1px solid var(--border-soft);
+  border-radius: var(--rl); padding: 20px;
+  margin-bottom: 20px; box-shadow: var(--shadow-sm);
+}
+.scard .section-title { font-size: 15px; margin-bottom: 14px; }
+
+/* Дугааруудын жагсаалт */
+.issue-list { list-style: none; }
+.issue-list li {
+  padding: 10px 0; border-bottom: 1px solid var(--border-soft);
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 13px;
+}
+.issue-list li:last-child { border-bottom: none; }
+.issue-list a { color: var(--crimson); font-weight: 600; transition: .2s; }
+.issue-list a:hover { color: var(--crimson-light); text-decoration: underline; }
+/* Дугаарын жижиг шошго (он, нийтлэлийн тоо) */
+.issue-chip {
+  background: var(--bg-soft); color: var(--text-muted);
+  font-size: 10px; padding: 3px 8px; border-radius: 8px;
+  font-weight: 500;
+}
+
+/* ── Бүтээл илгээхийг уриалах хайрцаг ── */
+.cta-box {
+  background: linear-gradient(160deg, var(--crimson-dark), var(--crimson));
+  border-radius: var(--rl); padding: 24px;
+  text-align: center; overflow: hidden; position: relative;
+  margin-bottom: 16px;
+}
+/* Арын чимэглэлийн тэмдэг */
+.cta-box::before {
+  content: '✦'; position: absolute;
+  right: -10px; top: -10px;
+  font-size: 80px; color: rgba(255,255,255,0.05);
+}
+.cta-box h4 {
+  font-size: 17px; color: var(--gold-light);
+  margin-bottom: 8px; font-weight: 700;
+}
+.cta-box p { font-size: 13px; color: rgba(255,255,255,.78); margin-bottom: 16px; line-height: 1.6; }
+.cta-box a {
+  display: block;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  color: var(--crimson-dark); padding: 11px;
+  border-radius: 14px; font-weight: 700;
+  font-size: 13px; transition: .2s;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+}
+.cta-box a:hover { filter: brightness(1.05); transform: translateY(-1px); }
+
+/* ── Нийтлэл байхгүй үед харагдах хоосон байдлын хэсэг ── */
+.empty-state {
+  text-align: center; padding: 60px 20px;
+  color: var(--text-muted);
+}
+.empty-state .e-icon { font-size: 48px; margin-bottom: 14px; }
+.empty-state h4 { font-size: 16px; color: var(--text); margin-bottom: 6px; }
+.empty-state p { font-size: 13px; }
+
+/* ══ RESPONSIVE — Дэлгэцийн хэмжээгээр тохируулга ══ */
+/* 900px-ээс бага: нэг баганад шилжинэ, хажуугийн самбар нуугдана */
+@media(max-width:900px) {
+  .main-wrap { grid-template-columns:1fr; padding:20px; }
+  .hero { padding:44px 20px 36px; }
+  .hero h2 { font-size:26px; }
+  .sidebar-col { display:none; }
+}
+/* 600px-ээс бага: гар утасны хэмжээ */
+@media(max-width:600px) {
+  .hero { padding:32px 16px 28px; }
+  .hero h2 { font-size:22px; }
+  .hero p { font-size:14px; }
+  .hero-stats { max-width:100%; border-radius:40px; }
+  .hstat { padding:10px 6px; }
+  .hstat .num { font-size:17px; }
+  .hstat .lbl { font-size:7.5px; }
+  .search-wrap { margin-bottom:20px; }
+  .main-wrap { padding:14px; }
+  .art-card { padding:14px; gap:14px; }
+  .book-cover { width:72px; height:102px; }
+  .book-body h3 { font-size:14px; }
+  .book-body .abstract { -webkit-line-clamp:2; }
+  .art-foot { flex-wrap:wrap; gap:8px; }
+  .act-btn { font-size:10px; padding:4px 9px; }
+}
+@media(max-width:400px) {
+  .hero h2 { font-size:19px; }
+  .search-inner input { font-size:13px; padding:12px 14px; }
+  .search-inner button { padding:10px 16px; font-size:12px; }
+  .book-cover { width:60px; height:86px; }
+  .art-card { gap:10px; padding:12px; }
+}
+
+/* Dark mode — MJO холбоосын карт */
+body.dark .sidebar-mjol-card { background: #112035 !important; border-color: #1D3450 !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ══ БААТАР ХЭСЭГ: Хуудасны эхний том зураг хэсэг ══ -->
+<div class="hero">
+  <div class="hero-inner">
+    <h2 data-i18n="hero-title">Эрдэм Шинжилгээний Бүтээлийн Нэгдсэн Сан</h2>
+    <p data-i18n="hero-sub">Аюулгүй байдал, цэргийн шинжлэх ухаан, батлан хамгаалахын чиглэлээр хийгдсэн судалгааны бүтээлүүд</p>
+
+    <div class="search-wrap">
+      <div class="search-inner">
+        <input type="text" id="heroSearch"
+               data-mn-ph="Гарчиг, зохиогч, түлхүүр үгээр хайх..."
+               data-en-ph="Search by title, author, keyword..."
+               placeholder="Гарчиг, зохиогч, түлхүүр үгээр хайх..."
+               onkeydown="if(event.key==='Enter')doSearch()">
+        <button onclick="doSearch()" data-i18n="btn-search">Хайх</button>
+      </div>
+    </div>
+
+    <div class="hero-stats">
+      <div class="hstat">
+        <span class="num">{{ stats.total_articles }}</span>
+        <span class="lbl" data-i18n="stat-articles">Өгүүлэл</span>
+      </div>
+      <div class="hstat">
+        <span class="num">{{ stats.total_issues }}</span>
+        <span class="lbl" data-i18n="stat-issues">Дугаар</span>
+      </div>
+      <div class="hstat">
+        <span class="num">26</span>
+        <span class="lbl" data-i18n="stat-years">Жил</span>
+      </div>
+      <div class="hstat">
+        <span class="num">{{ stats.total_downloads }}</span>
+        <span class="lbl" data-i18n="stat-downloads">Татагдсан</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ҮНДСЭН АГУУЛГА: Хоёр баганатай — зүүн жагсаалт, баруун самбар ══ -->
+<div class="main-wrap">
+
+  <!-- ── ЗҮҮН: Сүүлийн нийтлэлүүдийн жагсаалт ── -->
+  <section>
+    <div class="section-title" data-i18n="section-recent">Сүүлийн нийтлэлүүд</div>
+
+    <!-- Өгүүлэл бүрийг дугуй номын хавтас + агуулга хэлбэрт харуулна -->
+    {% for a in articles %}
+    <div class="art-card">
+
+      <!-- Зүүн: Номын хавтасны зураг (байгаа бол), эсвэл орлуулах загвар -->
+      <a href="/article/{{ a.id }}" class="book-cover">
+        {% if a.cover_image %}
+        <img src="/static/uploads/{{ a.cover_image }}" alt="{{ a.title_mn }}" loading="lazy" decoding="async">
+        {% else %}
+        <!-- Хавтас зураг байхгүй бол ҮБХИС.ЦАЦ лого + гарчгийг харуулна -->
+        <div class="book-cover-ph">
+          <div class="bc-logo">ҮБХИС.ЦАЦ</div>
+          <div class="bc-title">{{ a.title_mn }}</div>
+        </div>
+        {% endif %}
+      </a>
+
+      <!-- Баруун: Гарчиг, хураангуй, зохиогч, үйлдлийн товчнууд -->
+      <div class="book-body">
+        <!-- Ангилал, дугаар, оны шошгонууд -->
+        <div class="art-meta">
+          <span class="badge b-red">{{ a.category }}</span>
+          <span class="badge b-gold">№{{ a.volume }}</span>
+          <span class="badge b-blue">{{ a.year }}</span>
+        </div>
+        <!-- Монгол гарчиг — дарахад өгүүллийн дэлгэрэнгүй хуудас руу орно -->
+        <h3><a href="/article/{{ a.id }}">{{ a.title_mn }}</a></h3>
+        <!-- Англи гарчиг (байгаа бол) -->
+        {% if a.title_en %}<div class="en-title">{{ a.title_en }}</div>{% endif %}
+        <!-- Хураангуй — 200 тэмдэгтэд хязгаарлана -->
+        <div class="abstract">{{ a.abstract[:200] }}{% if a.abstract|length > 200 %}...{% endif %}</div>
+        <!-- Доод мөр: зохиогч, хуудас тоо, үзсэн тоо, PDF татах -->
+        <div class="art-foot">
+          <span class="art-author">{{ a.author_name }}{% if a.pages %} · х.{{ a.pages }}{% endif %}</span>
+          <div class="art-acts">
+            <a href="/article/{{ a.id }}" class="act-btn"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> {{ a.views }}</a>
+            <a href="/download/{{ a.id }}" class="act-btn dl"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> PDF</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+      <div class="e-icon" style="color:var(--text-light)"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></div>
+      <h4 data-i18n="empty-title">Нийтлэл байхгүй байна</h4>
+      <p data-i18n="empty-sub">Удахгүй нийтлэгдэх болно</p>
+    </div>
+    {% endfor %}
+
+    <!-- Нийтлэл байвал "Бүх өгүүлэл харах" товч харуулна -->
+    {% if articles %}
+    <div style="text-align:center;margin-top:4px">
+      <a href="/archive" class="btn btn-outline" data-i18n="btn-all-articles">Бүх өгүүлэл харах →</a>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- ── БАРУУН: Хажуугийн самбар — 900px-ээс бага дэлгэцэнд нуугдана ── -->
+  <aside class="sidebar-col">
+
+    <!-- Сэтгүүлийн дугааруудын жагсаалт — дарахад тухайн дугааруудаар шүүнэ -->
+    <div class="scard">
+      <div class="section-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> <span data-i18n="sidebar-issues">Дугаарууд</span></div>
+      {% if issues %}
+      <ul class="issue-list">
+        {% for i in issues %}
+        <li>
+          <a href="/archive?vol={{ i.number }}">ЦАЦ №{{ i.number }}</a>
+          <span class="issue-chip">{{ i.year }} · {{ i.art_count }}ш</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div style="font-size:13px;color:var(--text-muted);text-align:center;padding:18px 0">
+        Одоогоор дугаар байхгүй байна
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Бүтээл илгээхийг уриалах хайрцаг -->
+    <!-- Нэвтэрсэн бол шууд /submit руу, нэвтрээгүй бол нэвтрэх modal харуулна -->
+    <div class="cta-box">
+      <h4 data-i18n="cta-title">Бүтээлээ илгээнэ үү</h4>
+      <p data-i18n="cta-text">ЦАЦ сэтгүүлд нийтлүүлэхийг хүссэн зохиогчдод нээлттэй байна.</p>
+      {% if user %}
+      <a href="/submit" data-i18n="btn-submit-now">✦ Одоо илгээх</a>
+      {% else %}
+      <a href="#" onclick="showToast('⚠ Бүтээл илгээхийн тулд эхлээд нэвтэрнэ үү.');showLoginModal();return false" data-i18n="btn-submit-now">✦ Одоо илгээх</a>
+      {% endif %}
+    </div>
+
+    <!-- Mongolia Journals Online гадаад холбоос -->
+    <a href="https://www.mongoliajol.info/" target="_blank" rel="noopener"
+       class="sidebar-mjol-card"
+       style="display:block;background:white;border:1px solid var(--border-soft);border-radius:var(--rl);padding:18px 20px;box-shadow:var(--shadow-sm);text-decoration:none;transition:.2s;margin-bottom:16px"
+       onmouseover="this.style.boxShadow='var(--shadow)';this.style.borderColor='var(--gold)'"
+       onmouseout="this.style.boxShadow='var(--shadow-sm)';this.style.borderColor='var(--border-soft)'"
+       >
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div style="width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,#1565C0,#1E88E5);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:white"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--text)">Mongolia Journals Online</div>
+          <div style="font-size:11px;color:var(--text-light)">mongoliajol.info &nbsp;↗</div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);line-height:1.6">
+        ЦАЦ сэтгүүл Монголын эрдэм шинжилгээний сэтгүүлийн нэгдсэн платформд бүртгэгдсэн байна.
+      </div>
+    </a>
+
+    <!-- Холбоо барих мэдээлэл -->
+    <div class="scard" style="font-size:13px">
+      <div class="section-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.91a16 16 0 0 0 6.13 6.13l1.27-.85a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg> <span data-i18n="sidebar-contact-title">Холбоо барих</span></div>
+      <div style="display:flex;flex-direction:column;gap:10px;color:var(--text-muted)">
+        <div style="display:flex;align-items:flex-start;gap:7px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span><strong style="color:var(--text)">Имэйл:</strong> tsats@mndu.gov.mn</span></div>
+        <div style="display:flex;align-items:flex-start;gap:7px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.91a16 16 0 0 0 6.13 6.13l1.27-.85a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span><strong style="color:var(--text)">Утас:</strong> +976-11 480172</span></div>
+        <div style="display:flex;align-items:flex-start;gap:7px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span><strong style="color:var(--text)">Хаяг:</strong> Монгол Улс, Улаанбаатар хот, Баянзүрх, БНМАУ-ын баатар Д.Нямтайсүрэнгийн гудамж, 16 дугаар хороо, Улаанхуаран</span></div>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+/* Хайлт: оролтын утгыг авч архив хуудас руу шилжүүлнэ */
+function doSearch() {
+  var q = document.getElementById('heroSearch').value.trim();
+  if (q) window.location = '/archive?q=' + encodeURIComponent(q);
+}
+</script>
+{% endblock %}

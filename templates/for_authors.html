@@ -1,0 +1,587 @@
+﻿{% extends 'base.html' %}
+{% block title %}Зааварчилгаа{% endblock %}
+{% block head %}
+<style>
+/* ══ ХУУДАСНЫ ТОЛГОЙ ══ */
+.guide-header {
+  background: linear-gradient(160deg, var(--crimson-dark) 0%, var(--crimson) 60%, #1E3D7A 100%);
+  padding: 48px 64px 40px;
+  position: relative; overflow: hidden;
+}
+.guide-header::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+}
+.guide-header-inner {
+  position: relative; z-index: 1;
+  max-width: 860px; margin: 0 auto; text-align: center;
+}
+.guide-label {
+  display: inline-block;
+  background: rgba(78,144,212,0.2);
+  border: 1px solid rgba(78,144,212,0.35);
+  color: var(--gold-light);
+  font-size: 11px; font-weight: 700;
+  padding: 4px 16px; border-radius: 20px;
+  letter-spacing: 1.2px; text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.guide-header h1 {
+  font-family: 'Noto Serif', 'Noto Sans', Georgia, serif;
+  font-size: 32px; font-weight: 800; color: white;
+  margin-bottom: 12px; line-height: 1.25;
+}
+.guide-header p {
+  font-size: 15px; color: rgba(255,255,255,0.78);
+  max-width: 600px; margin: 0 auto; line-height: 1.7;
+}
+
+/* ══ АГШИН ТОВЧ ХУРДАН ЦЭС ══ */
+.quick-nav {
+  background: white;
+  border-bottom: 1px solid var(--border-soft);
+  position: sticky; top: var(--hdr-h, 130px); z-index: 100;
+  box-shadow: var(--shadow-sm);
+}
+.qn-inner {
+  padding: 0 64px;
+  display: flex; gap: 0; overflow-x: auto;
+  justify-content: center;
+}
+.qn-inner::-webkit-scrollbar { display: none; }
+.qn-btn {
+  padding: 14px 20px;
+  font-size: 13px; font-weight: 600;
+  color: var(--text-muted);
+  border-bottom: 2px solid transparent;
+  white-space: nowrap; cursor: pointer;
+  transition: .2s; background: none; border-top: none;
+  border-left: none; border-right: none;
+  font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif;
+}
+.qn-btn:hover { color: var(--crimson); border-bottom-color: var(--crimson); }
+.qn-btn.active { color: var(--crimson); border-bottom-color: var(--gold); font-weight: 700; }
+
+/* ══ ҮНДСЭН АГУУЛГА ══ */
+.guide-wrap {
+  padding: 40px 64px 60px;
+}
+
+/* ══ АЛХАМТ ҮЙЛ ЯВЦ ══ */
+.steps-row {
+  scroll-margin-top: 160px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  background: white;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--rl);
+  overflow: hidden;
+  margin-bottom: 36px;
+  box-shadow: var(--shadow);
+}
+.step-item {
+  padding: 24px 14px;
+  text-align: center;
+  position: relative;
+  border-right: 1px solid var(--border-soft);
+  transition: .2s;
+}
+.step-item:last-child { border-right: none; }
+.step-item:hover { background: var(--crimson-glow); }
+.step-item::after {
+  content: '›';
+  position: absolute; right: -10px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--gold); font-size: 18px; font-weight: 700;
+  z-index: 1; pointer-events: none;
+}
+.step-item:last-child::after { display: none; }
+.si-num {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--crimson), var(--crimson-light));
+  color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 800;
+  margin: 0 auto 12px;
+  box-shadow: 0 4px 14px rgba(27,60,114,0.2);
+}
+.si-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+.si-desc { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+
+/* ══ ХЭСГИЙН КАРТ ══ */
+.g-section {
+  background: white;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--rl);
+  overflow: hidden;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+  scroll-margin-top: 150px;
+}
+.gs-head {
+  display: flex; align-items: center; gap: 14px;
+  padding: 20px 28px;
+  border-bottom: 1px solid var(--border-soft);
+  background: linear-gradient(135deg, var(--bg), white);
+}
+.gs-icon {
+  width: 44px; height: 44px; border-radius: var(--r);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.gs-icon.red   { background: rgba(27,60,114,0.1); }
+.gs-icon.gold  { background: rgba(78,144,212,0.15); }
+.gs-icon.green { background: rgba(45,106,45,0.1); }
+.gs-icon.blue  { background: rgba(59,79,193,0.1); }
+.gs-icon.gray  { background: rgba(0,0,0,0.06); }
+.gs-title {
+  font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif;
+  font-size: 18px; font-weight: 700; color: var(--text);
+}
+.gs-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.gs-body { padding: 24px 28px; }
+
+/* ══ ХҮСНЭГТ ══ */
+.req-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.req-table th {
+  background: var(--crimson); color: white;
+  padding: 10px 16px; text-align: left;
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .7px;
+}
+.req-table th:first-child { border-radius: var(--r) 0 0 0; }
+.req-table th:last-child  { border-radius: 0 var(--r) 0 0; }
+.req-table td {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border-soft);
+  color: var(--text-muted); vertical-align: middle;
+}
+.req-table tr:last-child td { border-bottom: none; }
+.req-table tr:nth-child(even) td { background: var(--bg); }
+.req-table .lbl { font-weight: 600; color: var(--text); }
+.req-table .val { font-family: 'Courier New', monospace; color: var(--crimson); }
+
+/* ══ БҮТЦИЙН ЖАГСААЛТ ══ */
+.struct-list { list-style: none; }
+.struct-item {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+.struct-item:last-child { border-bottom: none; }
+.si-badge {
+  flex-shrink: 0; min-width: 28px; height: 28px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  color: var(--crimson-dark);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 800;
+}
+.si-content { flex: 1; }
+.si-name { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.si-note { font-size: 12px; color: var(--text-muted); }
+
+/* ══ ШИНЖИЛГЭЭНИЙ ХУГАЦАА ══ */
+.timeline { position: relative; padding-left: 28px; }
+.timeline::before {
+  content: '';
+  position: absolute; left: 10px; top: 8px; bottom: 8px;
+  width: 2px; background: linear-gradient(180deg, var(--crimson), var(--gold));
+  border-radius: 2px;
+}
+.tl-item {
+  position: relative; margin-bottom: 20px;
+  padding-left: 24px;
+}
+.tl-item:last-child { margin-bottom: 0; }
+.tl-dot {
+  position: absolute; left: -22px; top: 3px;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--crimson); border: 3px solid white;
+  box-shadow: 0 0 0 2px var(--crimson);
+}
+.tl-dot.gold { background: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+.tl-dot.green { background: #2D7D32; box-shadow: 0 0 0 2px #2D7D32; }
+.tl-label { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+.tl-time {
+  display: inline-block;
+  background: var(--crimson-glow); color: var(--crimson);
+  font-size: 11px; font-weight: 700;
+  padding: 2px 10px; border-radius: 10px; margin-bottom: 4px;
+}
+.tl-time.gold { background: rgba(78,144,212,0.15); color: #1A4A90; }
+.tl-time.green { background: rgba(45,106,45,0.1); color: #1D5C1D; }
+.tl-desc { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+
+/* ══ ЁСЗҮЙН ЖАГСААЛТ ══ */
+.ethics-list { list-style: none; }
+.ethics-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid var(--border-soft);
+  font-size: 13px; color: var(--text-muted); line-height: 1.6;
+}
+.ethics-item:last-child { border-bottom: none; }
+.ei-check {
+  flex-shrink: 0; width: 22px; height: 22px;
+  background: linear-gradient(135deg, #2D7D32, #45A049);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 11px; font-weight: 700; margin-top: 1px;
+}
+
+/* ══ АНХААРУУЛГА ХАЙРЦАГ ══ */
+.warn-box {
+  background: linear-gradient(135deg, var(--gold-pale), rgba(232,242,252,0.5));
+  border-left: 4px solid var(--gold);
+  border-radius: 0 var(--r) var(--r) 0;
+  padding: 14px 18px; margin-top: 16px;
+  font-size: 13px; color: #1A4A90; line-height: 1.65;
+}
+.warn-box strong { color: #5A4A00; }
+
+/* ══ ХОЛБОО БАРИХ КАРТ ══ */
+.contact-card {
+  scroll-margin-top: 160px;
+  background: linear-gradient(160deg, var(--crimson-dark), var(--crimson));
+  border-radius: var(--rl); padding: 32px 36px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 24px; flex-wrap: wrap;
+  overflow: hidden; position: relative;
+  box-shadow: var(--shadow-lg);
+}
+.contact-card::before {
+  content: '✦';
+  position: absolute; right: -16px; top: -16px;
+  font-size: 100px; color: rgba(255,255,255,0.04);
+}
+.cc-left h3 {
+  font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif;
+  font-size: 22px; color: white; margin-bottom: 10px;
+}
+.cc-left p { font-size: 14px; color: rgba(255,255,255,0.78); margin-bottom: 16px; line-height: 1.6; }
+.cc-info { display: flex; flex-direction: column; gap: 8px; }
+.cc-row {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; color: rgba(255,255,255,0.85);
+}
+.cc-row strong { color: var(--gold-light); }
+.cc-right { display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
+.cc-right .btn { justify-content: center; min-width: 180px; }
+
+@media(max-width:760px) {
+  .guide-header { padding: 32px 20px 28px; }
+  .guide-wrap { padding: 24px 20px 48px; }
+  .qn-inner { padding: 0 20px; justify-content: flex-start; }
+  .steps-row { grid-template-columns: 1fr 1fr; }
+  .step-item::after { display: none; }
+  .gs-body, .gs-head { padding: 16px 20px; }
+  .contact-card { flex-direction: column; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ══ ХУУДАСНЫ ТОЛГОЙ ══ -->
+<div class="guide-header">
+  <div class="guide-header-inner">
+    <div class="guide-label" data-i18n="guide-label">✦ Зохиогчдод</div>
+    <h1 data-i18n="guide-title">Бүтээл илгээх зааварчилгаа</h1>
+    <p data-i18n="guide-sub">ЦАЦ сэтгүүлд өгүүлэл нийтлүүлэхийн тулд дагаж мөрдөх шаардлага, журам, зааварчилгаа</p>
+  </div>
+</div>
+
+<!-- ══ ХУРДАН ЦЭС ══ -->
+<div class="quick-nav">
+  <div class="qn-inner">
+    <button class="qn-btn active" onclick="goTo(this,'steps')" data-i18n="qn-steps">Алхамууд</button>
+    <button class="qn-btn" onclick="goTo(this,'format')" data-i18n="qn-format">Форматын шаардлага</button>
+    <button class="qn-btn" onclick="goTo(this,'review')" data-i18n="qn-review">Хянан магадлал</button>
+    <button class="qn-btn" onclick="goTo(this,'ethics')" data-i18n="qn-ethics">Ёс зүй</button>
+    <button class="qn-btn" onclick="goTo(this,'contact')" data-i18n="qn-contact">Холбоо барих</button>
+  </div>
+</div>
+
+<!-- ══ ҮНДСЭН АГУУЛГА ══ -->
+<div class="guide-wrap">
+
+  <!-- Алхамат үйл явц -->
+  <div class="steps-row" id="steps">
+    <div class="step-item">
+      <div class="si-num">1</div>
+      <div class="si-title" data-i18n="step1-title">Бүртгүүлэх</div>
+      <div class="si-desc" data-i18n="step1-desc">Зохиогчоор бүртгэлийн данс үүсгэнэ</div>
+    </div>
+    <div class="step-item">
+      <div class="si-num">2</div>
+      <div class="si-title" data-i18n="step2-title">Бэлтгэх</div>
+      <div class="si-desc" data-i18n="step2-desc">Форматын шаардлагын дагуу бичнэ</div>
+    </div>
+    <div class="step-item">
+      <div class="si-num">3</div>
+      <div class="si-title" data-i18n="step3-title">Илгээх</div>
+      <div class="si-desc" data-i18n="step3-desc">PDF файлаа системд оруулна</div>
+    </div>
+    <div class="step-item">
+      <div class="si-num">4</div>
+      <div class="si-title" data-i18n="step4-title">Хянах</div>
+      <div class="si-desc" data-i18n="step4-desc">Редакцийн хянан магадлал явагдана</div>
+    </div>
+    <div class="step-item">
+      <div class="si-num">5</div>
+      <div class="si-title" data-i18n="step5-title">Нийтлэх</div>
+      <div class="si-desc" data-i18n="step5-desc">Батлагдсан өгүүлэл нийтлэгдэнэ</div>
+    </div>
+  </div>
+
+  <!-- Форматын шаардлага -->
+  <div class="g-section" id="format">
+    <div class="gs-head">
+      <div class="gs-icon red">📄</div>
+      <div>
+        <div class="gs-title">Форматын шаардлага</div>
+        <div class="gs-sub">Өгүүллийг дараах тохиргоогоор бэлтгэнэ үү</div>
+      </div>
+    </div>
+    <div class="gs-body">
+      <table class="req-table" style="margin-bottom:22px">
+        <thead>
+          <tr>
+            <th>Тохиргоо</th>
+            <th>Утга</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="lbl">Фонт</td><td class="val">Times New Roman, 12pt</td></tr>
+          <tr><td class="lbl">Цаасны хэмжээ</td><td class="val">А4</td></tr>
+          <tr><td class="lbl">Мөр хоорондын зай</td><td class="val">Single (1.0)</td></tr>
+          <tr><td class="lbl">Зүүн талын зай</td><td class="val">30 мм</td></tr>
+          <tr><td class="lbl">Баруун талын зай</td><td class="val">15 мм</td></tr>
+          <tr><td class="lbl">Дээд / Доод зай</td><td class="val">20 мм</td></tr>
+          <tr><td class="lbl">Нийт хуудас</td><td class="val">8–10 хуудас</td></tr>
+          <tr><td class="lbl">Файлын формат</td><td class="val">PDF (хамгийн ихдээ 20 МБ)</td></tr>
+          <tr><td class="lbl">Ишлэлийн загвар</td><td class="val">IEEE</td></tr>
+          <tr><td class="lbl">Зургийн нягтрал</td><td class="val">300 dpi, JPEG</td></tr>
+          <tr><td class="lbl">Давхцалын хязгаар</td><td class="val">Нийт 20%, нэг эх сурвалжаас 3%</td></tr>
+        </tbody>
+      </table>
+
+      <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:14px;text-transform:uppercase;letter-spacing:.6px;">
+        Өгүүллийн бүтэц
+      </div>
+      <ul class="struct-list">
+        <li class="struct-item">
+          <div class="si-badge">1</div>
+          <div class="si-content">
+            <div class="si-name">Гарчиг</div>
+            <div class="si-note">12pt, CAPS LOCK, Bold, голлуулсан</div>
+          </div>
+        </li>
+        <li class="struct-item">
+          <div class="si-badge">2</div>
+          <div class="si-content">
+            <div class="si-name">Зохиогчийн нэр</div>
+            <div class="si-note">12pt, Italic, голлуулсан</div>
+          </div>
+        </li>
+        <li class="struct-item">
+          <div class="si-badge">3</div>
+          <div class="si-content">
+            <div class="si-name">Хураангуй (Abstract)</div>
+            <div class="si-note">250–350 үг, Монгол болон Англи хэлээр</div>
+          </div>
+        </li>
+        <li class="struct-item">
+          <div class="si-badge">4</div>
+          <div class="si-content">
+            <div class="si-name">Оршил</div>
+            <div class="si-note">Нийт бичвэрийн 10–15%</div>
+          </div>
+        </li>
+        <li class="struct-item">
+          <div class="si-badge">5</div>
+          <div class="si-content">
+            <div class="si-name">Судалгааны аргазүй</div>
+            <div class="si-note">Нийт бичвэрийн 10–15%</div>
+          </div>
+        </li>
+        <li class="struct-item">
+          <div class="si-badge">6</div>
+          <div class="si-content">
+            <div class="si-name">Судалгааны үр дүн</div>
+            <div class="si-note">Нийт бичвэрийн 15–20%</div>
+          </div>
+        </li>
+        <li class="struct-item">
+          <div class="si-badge">7</div>
+          <div class="si-content">
+            <div class="si-name">Хэлэлцүүлэг</div>
+            <div class="si-note">Нийт бичвэрийн 15–20%</div>
+          </div>
+        </li>
+        <li class="struct-item">
+          <div class="si-badge">8</div>
+          <div class="si-content">
+            <div class="si-name">Дүгнэлт</div>
+            <div class="si-note">Нийт бичвэрийн 18–25%</div>
+          </div>
+        </li>
+        <li class="struct-item">
+          <div class="si-badge">9</div>
+          <div class="si-content">
+            <div class="si-name">Ашигласан ном зүй</div>
+            <div class="si-note">IEEE загвараар, бүх ашигласан эх сурвалжийг бичнэ</div>
+          </div>
+        </li>
+      </ul>
+
+      <div class="warn-box">
+        <strong>Анхааруулга:</strong> Зургийн дугаарыг зурагны доор, хүснэгтийн дугаарыг баруун дээд хэсэгт бичнэ. Олон зохиогчтой бол нэг хүн нь холбоо барих зохиогч (corresponding author) болж, имэйл хаягаа мөн холбоо барих дугаараа заавал бичнэ.
+      </div>
+    </div>
+  </div>
+
+  <!-- Хянан магадлал -->
+  <div class="g-section" id="review">
+    <div class="gs-head">
+      <div class="gs-icon gold">🔍</div>
+      <div>
+        <div class="gs-title">Хянан магадлалын үйл явц</div>
+        <div class="gs-sub">Нэг сохор (Single-blind) хянан магадлалын тогтолцоо</div>
+      </div>
+    </div>
+    <div class="gs-body">
+      <p style="font-size:13px;color:var(--text-muted);line-height:1.75;margin-bottom:24px">
+        ЦАЦ сэтгүүл <strong style="color:var(--text)">нэг сохор</strong> хянан магадлалын тогтолцоог баримталдаг.
+        Хянан магадлагч нь зохиогчийн нэрийг мэдэхгүй боловч зохиогч нь хянан магадлагчийн нэрийг мэдэхгүй.
+        Шийдвэрийг дараах хугацааны дотор гаргана.
+      </p>
+
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-label">Анхан шатны шалгалт</div>
+          <div><span class="tl-time">3 ажлын өдөр</span></div>
+          <div class="tl-desc">Форматын шаардлага, ёс зүйн дүрэм болон сэдвийн нийцлийг шалгана.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot gold"></div>
+          <div class="tl-label">Хянан магадлал</div>
+          <div><span class="tl-time gold">2–4 долоо хоног</span></div>
+          <div class="tl-desc">Мэргэжлийн хянан магадлагчид агуулга, судалгааны арга, үр дүнг дүгнэнэ.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot gold"></div>
+          <div class="tl-label">Засварын хугацаа (шаардлагатай бол)</div>
+          <div><span class="tl-time gold">2 долоо хоног</span></div>
+          <div class="tl-desc">Зохиогч хянан магадлагчийн санал зөвлөмжийн дагуу засвар хийнэ.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot green"></div>
+          <div class="tl-label">Эцсийн шийдвэр</div>
+          <div><span class="tl-time green">Нийт 6–8 долоо хоног</span></div>
+          <div class="tl-desc">Редакцийн зөвлөл эцсийн нийтлэх эсэхийг шийдвэрлэнэ.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ёс зүйн дүрэм -->
+  <div class="g-section" id="ethics">
+    <div class="gs-head">
+      <div class="gs-icon green">⚖</div>
+      <div>
+        <div class="gs-title">Ёс зүйн дүрэм</div>
+        <div class="gs-sub">Бүх зохиогч дараах дүрмийг заавал баримтлана</div>
+      </div>
+    </div>
+    <div class="gs-body">
+      <ul class="ethics-list">
+        <li class="ethics-item">
+          <div class="ei-check">✓</div>
+          <span>Бүтээл нь өмнө нь өөр хэвлэлд нийтлэгдээгүй, одоогоор өөр сэтгүүлд хянуулагдаж байхгүй байна.</span>
+        </li>
+        <li class="ethics-item">
+          <div class="ei-check">✓</div>
+          <span>Давхцал: <strong>нэг эх сурвалжаас 3%-иас</strong>, нийт <strong>20%-иас</strong> хэтрэхгүй байна.</span>
+        </li>
+        <li class="ethics-item">
+          <div class="ei-check">✓</div>
+          <span>Зохиогчийн эрх зохиогч нар эзэмших бөгөөд CC BY 4.0 эрх сэтгүүлд олгоно.</span>
+        </li>
+        <li class="ethics-item">
+          <div class="ei-check">✓</div>
+          <span>Мэдээллийн аюулгүй байдал болон нууцад хамаарах материал нийтлэхгүй.</span>
+        </li>
+        <li class="ethics-item">
+          <div class="ei-check">✓</div>
+          <span>Боловсрол, шинжлэх ухааны сайдын тушаалаар баталсан ёс зүйн дүрмийг баримтлана.</span>
+        </li>
+        <li class="ethics-item">
+          <div class="ei-check">✓</div>
+          <span>Нийтлэх өгүүлэл бүрийг <strong>ҮБХИС-ийн захирлын тодорхойлолтоор</strong> баталгаажуулна.</span>
+        </li>
+      </ul>
+
+      <div class="warn-box" style="margin-top:20px">
+        <strong>Лицензийн тухай (CC BY 4.0):</strong> Creative Commons Attribution 4.0 International лицензийн дагуу хэн ч эх сурвалжийг заасны дагуу бүтээлийг үнэ төлбөргүй ашиглах, тараах, өөрчлөх боломжтой болно.
+      </div>
+    </div>
+  </div>
+
+  <!-- Холбоо барих -->
+  <div class="contact-card" id="contact">
+    <div class="cc-left">
+      <h3 data-i18n="contact-title">Холбоо барих</h3>
+      <p data-i18n="contact-desc">Асуулт, санал хүсэлт байвал редакцийн зөвлөлтэй шууд холбогдоорой.</p>
+      <div class="cc-info">
+        <div class="cc-row">
+          <span>✉</span>
+          <span><strong>Имэйл:</strong> tsats@mndu.gov.mn</span>
+        </div>
+        <div class="cc-row">
+          <span>⏰</span>
+          <span><strong>Ажлын цаг:</strong> Даваа–Баасан, 09:00–17:00</span>
+        </div>
+        <div class="cc-row">
+          <span>📍</span>
+          <span><strong>Хаяг:</strong> Монгол Улс, Улаанбаатар хот, Баянзүрх, БНМАУ-ын баатар Д.Нямтайсүрэнгийн гудамж, 16 дугаар хороо, Улаанхуаран</span>
+        </div>
+      </div>
+    </div>
+    <div class="cc-right">
+      <a href="/submit" class="btn btn-gold">✦ Бүтээл илгээх</a>
+      {% if not user %}
+      <button onclick="showLoginModal();showSection('register')" class="btn btn-outline" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.3);color:white;cursor:pointer;font-family:inherit">Бүртгүүлэх</button>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function setNavTop() {
+  var hdrH = document.getElementById('hdr').offsetHeight;
+  document.documentElement.style.setProperty('--hdr-h', hdrH + 'px');
+}
+setNavTop();
+window.addEventListener('resize', setNavTop);
+window.addEventListener('load', setNavTop);
+
+function goTo(btn, id) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  var hdrH = document.getElementById('hdr').offsetHeight;
+  var qn = document.querySelector('.quick-nav');
+  var qnH = qn ? qn.offsetHeight : 48;
+  var top = el.getBoundingClientRect().top + window.pageYOffset - hdrH - qnH - 16;
+  window.scrollTo({ top: top, behavior: 'smooth' });
+  document.querySelectorAll('.qn-btn').forEach(function(b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+}
+</script>
+{% endblock %}
